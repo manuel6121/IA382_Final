@@ -1,0 +1,33 @@
+# LEVEL 1 — BASIC
+
+Imagine that, for decades, AI was like a student who could only answer questions after being trained with thousands of labeled examples. If you wanted it to recognize cats, you had to show it many pictures marked “cat.”
+
+Generative AI is different. It is like a student who spent years reading almost every book, article, and website available, learning patterns of language, knowledge, and reasoning on its own. After that, it can write essays, create images, generate code, translate languages, and even help solve problems it was never explicitly trained for.
+
+This is why generative AI is so disruptive: instead of performing one specialized task, it becomes a general-purpose tool that can assist with countless tasks across education, science, business, medicine, and creativity. It changes not just one industry, but potentially every industry that uses information.
+
+---
+
+# LEVEL 2 — INTERMEDIATE
+
+Generative AI represents the most disruptive advancement in AI because it fundamentally changed how intelligent systems are trained and what they can do. Traditional AI relied heavily on supervised learning, where models learned from datasets manually labeled by humans. While effective, this approach was expensive, limited in scale, and usually produced systems specialized for a single task.
+
+The breakthrough came with self-supervised learning. Instead of requiring human annotations, models learned from massive amounts of raw text by predicting missing or future words. This made it possible to exploit the vast quantity of data available on the internet and in digital archives.
+
+At the same time, researchers discovered that scaling matters. Increasing model size, training data, and computational resources led to predictable improvements in performance. As models grew from millions to billions and then trillions of parameters, new capabilities emerged that were not explicitly programmed. These emergent abilities included few-shot learning, in-context adaptation, code generation, reasoning-like behavior, and multilingual competence.
+
+The result was a transition from narrow AI systems toward more general-purpose models. A single large language model can perform hundreds of tasks with little or no task-specific retraining. This dramatically lowers the cost of deploying AI and expands its applicability across domains, making generative AI a transformative technological platform rather than merely another AI technique.
+
+---
+
+# LEVEL 3 — EXPERT
+
+From a machine learning perspective, generative AI is the most disruptive development in AI history because it introduced a new paradigm for acquiring and representing knowledge. Earlier AI systems, including most deep learning systems of the 2010s, depended on supervised learning pipelines in which task-specific labeled datasets defined both the learning objective and the scope of generalization. This constrained scalability and reinforced the development of narrow, specialized models.
+
+Large-scale generative models shifted the paradigm toward self-supervised pretraining. The learning objective became prediction itself—most notably next-token prediction in language models. Because virtually unlimited unlabeled data exists, the bottleneck moved from annotation to compute, enabling unprecedented scaling.
+
+A key theoretical and empirical foundation for this transition was the discovery of neural scaling laws, particularly the work of Jared Kaplan and colleagues. Their results demonstrated power-law relationships between model performance, parameter count, dataset size, and compute budget. Rather than saturating quickly, model capability improved predictably as these quantities increased. This finding transformed AI development from a search for handcrafted architectures into an engineering discipline centered on scalable optimization.
+
+As models crossed certain scale thresholds, researchers observed emergent abilities that were weak or absent in smaller systems. These included in-context learning, few-shot task adaptation, sophisticated code synthesis, chain-of-thought-like reasoning behaviors, tool use, and broad transfer across domains. Importantly, these capabilities were not directly supervised but emerged from the interaction of scale, data diversity, and the self-supervised objective.
+
+The implications for AGI research are profound. Generative foundation models suggest that many competencies traditionally viewed as separate AI challenges—language understanding, knowledge retrieval, planning, coding, translation, and aspects of reasoning—can arise within a unified architecture trained on a sufficiently broad predictive objective. While current systems still exhibit limitations in robustness, grounding, and long-horizon reasoning, the success of scaling has shifted the central AGI question from “Which specialized algorithm is needed for intelligence?” to “How far can general intelligence emerge from large-scale predictive learning?” This conceptual shift is arguably the most significant change in AI research since the field’s inception.

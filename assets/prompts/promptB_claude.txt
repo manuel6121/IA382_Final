@@ -1,0 +1,66 @@
+# NLP Concepts — Multi-Level Explanations
+
+---
+
+## 1. Tokenization
+
+**BASIC**
+Tokenization is the process of breaking text into smaller pieces a computer can understand. Instead of reading whole sentences at once, a model splits the text into "tokens" — which can be words, parts of words, or even single characters. For example, "unhappiness" might become ["un", "happi", "ness"]. This lets the model handle any word, even ones it has never seen before, by combining familiar pieces.
+
+**INTERMEDIATE**
+Tokenization is the first preprocessing step in any NLP pipeline: raw text is segmented into discrete units (tokens) before being fed into a model. Modern systems use subword algorithms such as Byte-Pair Encoding (BPE) or WordPiece, which strike a balance between character-level flexibility and word-level semantics. A fixed vocabulary (typically 30K–100K tokens) is learned from a training corpus by iteratively merging the most frequent character pairs. Each token is then mapped to an integer index, which serves as the entry point into an embedding lookup table. This design handles out-of-vocabulary words gracefully and keeps sequence lengths manageable compared to pure character-level approaches.
+
+**EXPERT**
+Tokenization defines the discrete symbolic interface between raw text and the continuous vector space of a neural model. Subword segmentation algorithms — BPE (Sennrich et al., 2016), WordPiece, and Unigram Language Model (Kudo, 2018) — optimize vocabulary construction to minimize sequence length while maximizing coverage, balancing compression efficiency against morphological granularity. The choice of tokenizer has non-trivial downstream effects: fertility (tokens-per-word ratio) varies significantly across languages, creating representational inequity in multilingual models. SentencePiece treats tokenization as language-agnostic segmentation directly over Unicode code points, removing whitespace preprocessing assumptions. Recent work questions whether discrete tokenization is a necessary inductive bias, exploring byte-level and patch-based alternatives (MegaByte, ByT5) that challenge the canonical pipeline and suggest that the token boundary is an architectural assumption, not a linguistic necessity.
+
+---
+
+## 2. Attention Mechanism
+
+**BASIC**
+When you read a sentence, you naturally focus on the most relevant words to understand each part. The attention mechanism gives AI models the same ability. When processing a word, the model "looks at" all other words and decides which ones are most important for understanding the current one. This helps the model grasp meaning across long sentences, not just from words that are nearby.
+
+**INTERMEDIATE**
+The attention mechanism allows a model to dynamically weight the relevance of different positions in a sequence when encoding or generating each token. Given a query vector **q** and sets of key-value pairs (**K**, **V**), attention computes a weighted sum of the values, where weights derive from the compatibility between the query and each key: Attention(**Q**,**K**,**V**) = softmax(**QKᵀ**/√dₖ)**V**. The scaling factor √dₖ prevents dot products from growing large in high dimensions, which would push softmax into saturation. Multi-head attention runs this operation in parallel across multiple learned subspaces, allowing the model to simultaneously capture syntactic, semantic, and positional relationships — a critical capability that enabled Transformers to supersede RNNs as the dominant sequence modeling architecture.
+
+**EXPERT**
+Scaled dot-product attention (Vaswani et al., 2017) is a content-addressable memory operation that enables arbitrary long-range dependency modeling without the sequential inductive bias of RNNs. The operation is O(n²) in sequence length, which became the central bottleneck motivating a rich line of efficient attention variants: sparse attention (Longformer, BigBird), linear attention via kernel approximations (Performer), and sliding-window approaches. Multi-head attention factorizes representation into independent subspaces, with each head empirically specializing in distinct linguistic phenomena — a behavior interpretable via attention probing. In decoder-only architectures, causal masking enforces autoregressive structure by zeroing future positions. Cross-attention extends the mechanism to encoder-decoder interactions. More recent work questions whether attention weights constitute faithful explanations of model behavior (Jain & Wallace, 2019; Wiegreffe & Pinter, 2019), highlighting the distinction between attention as a computational operation and attention as an interpretability tool. Flash Attention reformulates the computation as an IO-aware tiling algorithm, achieving near-linear memory complexity and significantly accelerating training on modern hardware.
+
+---
+
+## 3. Embeddings
+
+**BASIC**
+Computers can't understand words directly — they need numbers. Embeddings are a way of turning words (or sentences, or images) into lists of numbers, called vectors, so that similar meanings end up as similar vectors. For example, "dog" and "puppy" would have vectors very close to each other in this numeric space. This lets the model do math on meaning — something that is only possible once language is converted to numbers.
+
+**INTERMEDIATE**
+An embedding is a dense, low-dimensional vector representation learned to encode semantic and syntactic properties of discrete inputs. Unlike one-hot encodings — which are sparse and carry no relational information — embedding vectors place semantically similar tokens near each other in a continuous geometric space, enabling the model to generalize across related concepts. In neural language models, embeddings are learned end-to-end during training via a lookup table (an |V| × d matrix). The famous Word2Vec result showed that these spaces can capture analogical relationships: **king** − **man** + **woman** ≈ **queen**. In modern Transformers, token embeddings are summed with positional encodings and then refined layer by layer into contextual representations, meaning the same token receives a different embedding depending on its surrounding context.
+
+**EXPERT**
+Embeddings are the primary mechanism by which symbolic discrete inputs are lifted into differentiable manifolds amenable to gradient-based optimization. Static embeddings (Word2Vec, GloVe, FastText) factorize co-occurrence statistics under distributional hypothesis assumptions, producing type-level representations that conflate all senses of a word. Contextual embeddings, introduced by ELMo and refined in BERT and GPT architectures, produce token-level representations that are functions of the entire input context, effectively performing implicit word sense disambiguation. From a geometric perspective, the isotropy of the embedding space has been shown to affect downstream task performance, motivating post-hoc isotropy enforcement techniques. Sentence and document embeddings (Sentence-BERT, SimCSE) are learned via contrastive objectives to encode semantic similarity at the sequence level, enabling dense retrieval systems. In multimodal settings (CLIP, Flamingo), joint embedding spaces align vision and language through contrastive pre-training, demonstrating that the embedding paradigm generalizes beyond text. The theoretical foundations connect to the manifold hypothesis: natural language, despite living in a high-dimensional token space, occupies a much lower-dimensional semantic manifold that embeddings attempt to parametrize.
+
+---
+
+## 4. Large Language Model (LLM)
+
+**BASIC**
+A Large Language Model is an AI that has read an enormous amount of text — books, websites, articles — and learned how language works. It can write essays, answer questions, translate languages, and even write code. It works by predicting what word (or token) comes next, over and over, building up responses one piece at a time. "Large" refers both to the billions of parameters it contains and the massive datasets it was trained on.
+
+**INTERMEDIATE**
+A Large Language Model is a neural network — almost always Transformer-based — trained on web-scale text corpora with billions to trillions of parameters, using a next-token prediction (or masked token prediction) objective. The "large" threshold is not formally defined, but models in this regime exhibit emergent capabilities not observed at smaller scales: in-context learning, chain-of-thought reasoning, and instruction following. Pre-training is followed by alignment stages such as Supervised Fine-Tuning (SFT) and Reinforcement Learning from Human Feedback (RLHF) to steer model behavior toward helpfulness and safety. Inference is autoregressive: the model generates one token at a time, conditioning each new token on all previously generated tokens, with sampling strategies (temperature, top-p, top-k) controlling output diversity and coherence.
+
+**EXPERT**
+LLMs are foundation models trained under a self-supervised next-token prediction objective (or masked language modeling for encoder architectures) on corpora spanning hundreds of billions to trillions of tokens. Their theoretical interest lies in the emergence phenomenon: scaling laws (Kaplan et al., 2020; Hoffmann et al., 2022 — Chinchilla) reveal power-law relationships between compute, data, parameters, and loss, with certain capabilities appearing discontinuously at critical parameter thresholds. Architecturally, current frontier models are autoregressive decoder-only Transformers, though architectural variants (mixture-of-experts, state-space models such as Mamba) challenge the dense attention paradigm. Alignment via RLHF (Ouyang et al., 2022) and its successors — DPO, RLAIF, constitutional AI — introduces a second optimization stage that shapes the behavioral policy beyond what the pre-training distribution determines. Open questions include mechanistic interpretability (circuit-level understanding of capabilities), reliable calibration, hallucination, and whether next-token prediction alone is a sufficient objective for reasoning — a debate central to ongoing research into chain-of-thought, process reward models, and test-time compute scaling.
+
+---
+
+## 5. Self-supervised Learning
+
+**BASIC**
+Normally, training an AI requires humans to label data — for example, marking whether a photo contains a cat. Self-supervised learning removes this requirement. Instead, the AI creates its own labels from the data itself. For text, a common trick is to hide some words and ask the model to predict them. Since the answers are already in the text, no human labeling is needed. This lets AI models train on essentially unlimited amounts of data from the internet.
+
+**INTERMEDIATE**
+Self-supervised learning is a training paradigm in which supervision signals are derived automatically from the structure of the data, without human-annotated labels. For language models, the canonical pretext tasks are next-token prediction (causal language modeling) and masked language modeling (BERT-style), where a portion of tokens is hidden and the model must reconstruct them. For vision models, contrastive methods (SimCLR, MoCo) or masked autoencoders (MAE) serve the same role. Because labels are generated programmatically from raw data, self-supervised learning can exploit datasets orders of magnitude larger than any human-labeled alternative. The representations learned through these pretext tasks generalize remarkably well across downstream tasks via fine-tuning or prompting, making self-supervision the foundation of the modern pre-train/fine-tune paradigm that underpins virtually all state-of-the-art NLP systems.
+
+**EXPERT**
+Self-supervised learning (SSL) operationalizes the principle that structure within unlabeled data can provide rich supervisory signal, bypassing the annotation bottleneck that limits fully supervised learning. The pretext task selection is critical: it must be difficult enough to force the model to learn generalizable representations rather than task-specific shortcuts. In NLP, causal language modeling maximizes P(xₜ | x<ₜ) and implicitly learns to model the full joint distribution of language, while masked language modeling (MLM) optimizes a corrupted-reconstruction objective analogous to denoising autoencoders. Contrastive SSL methods (SimCLR, CLIP) instead optimize an InfoNCE objective that maximizes mutual information between augmented views, connecting to representation learning theory via the InfoMax principle. The theoretical understanding of why SSL generalizes is still developing: recent analyses draw on connections to spectral graph theory, conditional independence structure, and the augmentation invariance hypothesis. A key open problem is the relationship between the choice of pretext task and the geometry of learned representations — particularly how task-specific "shortcuts" can undermine transfer, and how curriculum-based or multi-task SSL objectives can mitigate this. SSL is also the mechanism enabling multimodal foundation models, where cross-modal prediction serves as the pretext task.

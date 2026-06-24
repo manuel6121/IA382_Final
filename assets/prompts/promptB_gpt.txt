@@ -1,0 +1,77 @@
+# 1. Tokenization
+
+## BASIC
+
+Tokenization is the process of breaking text into smaller pieces called tokens. These pieces can be words, parts of words, or punctuation marks. For example, the sentence “I love AI” might be split into “I”, “love”, and “AI”. Language models read and process tokens rather than entire sentences, making text easier for computers to handle.
+
+## INTERMEDIATE
+
+Tokenization converts raw text into discrete units that a language model can process. Depending on the tokenizer, tokens may correspond to whole words, subwords, characters, or punctuation. Modern LLMs often use subword tokenization methods that balance vocabulary size and flexibility. For example, uncommon words can be split into smaller meaningful components. Tokenization is a crucial preprocessing step because it determines how text is represented internally and directly affects model efficiency, memory usage, and performance.
+
+## EXPERT
+
+Tokenization maps a text sequence into a sequence of discrete symbols drawn from a finite vocabulary. Contemporary LLMs commonly employ subword segmentation algorithms such as Byte Pair Encoding (BPE), WordPiece, or Unigram Language Models to address the trade-off between vocabulary size and out-of-vocabulary handling. The tokenizer defines the model’s input space and influences sequence length, computational cost, multilingual coverage, and downstream performance. During inference and training, text is transformed into token IDs, which are subsequently embedded into continuous vector spaces. Tokenization is therefore a fundamental interface between symbolic language and neural computation.
+
+---
+
+# 2. Attention Mechanism
+
+## BASIC
+
+The attention mechanism helps a model focus on the most important words when processing a sentence. When reading “The dog chased the ball because it was moving,” attention helps determine what “it” refers to. Instead of treating every word equally, the model pays more attention to the words that are most relevant for understanding meaning.
+
+## INTERMEDIATE
+
+Attention is a mechanism that allows a neural network to dynamically weigh different parts of an input sequence when producing an output. Rather than relying solely on fixed-size representations, the model computes relevance scores between elements of the sequence. Words that are more important for the current prediction receive higher weights. This enables better handling of long-range dependencies and contextual relationships. Attention became a central component of Transformer architectures because it improves both performance and parallelization compared with recurrent approaches.
+
+## EXPERT
+
+The attention mechanism computes context-dependent interactions between sequence elements. In Transformer models, scaled dot-product attention uses query, key, and value vectors. Given a query, similarity scores are computed against all keys, scaled by the square root of the key dimension, normalized via softmax, and used to form a weighted combination of value vectors. Self-attention applies this process within the same sequence, enabling each token to incorporate information from all other tokens. Multi-head attention extends this by learning multiple representation subspaces simultaneously. Attention provides a differentiable mechanism for modeling long-range dependencies and contextual relationships while maintaining computational parallelism during training.
+
+---
+
+# 3. Embeddings
+
+## BASIC
+
+Embeddings are numerical representations of words or tokens. Instead of storing a word as text, the model converts it into a list of numbers. Words with similar meanings often have similar numerical patterns. For example, “cat” and “dog” may end up closer together than “cat” and “car”. These representations help computers work with language mathematically.
+
+## INTERMEDIATE
+
+Embeddings are dense vector representations that map discrete linguistic units into continuous numerical spaces. Each token is associated with a vector whose dimensions capture semantic, syntactic, and contextual properties learned from data. Similar words tend to occupy nearby regions in the embedding space. Embeddings replace sparse representations such as one-hot vectors and provide a compact way for neural networks to process language. In Transformer models, token embeddings are typically combined with positional information before being passed through the network.
+
+## EXPERT
+
+Embeddings are learned continuous representations that project discrete symbols into a high-dimensional vector space. Formally, an embedding layer performs a lookup from token IDs to trainable vectors. During optimization, these vectors evolve to encode statistical regularities of language, capturing semantic similarity, syntactic structure, and distributional relationships. Modern LLMs use token embeddings as the initial representation layer, often combined with positional encodings or positional embeddings to preserve sequence order. Beyond input embeddings, contextualized representations produced by deeper Transformer layers can also be viewed as embeddings that vary according to surrounding context. The geometry of embedding spaces frequently exhibits meaningful linguistic structure and supports tasks such as retrieval, clustering, and semantic similarity estimation.
+
+---
+
+# 4. Large Language Model (LLM)
+
+## BASIC
+
+A Large Language Model is an AI system trained on large amounts of text to predict and generate language. It learns patterns from books, articles, websites, and other documents. When given a prompt, it predicts what text is most likely to come next. This allows it to answer questions, summarize information, write text, and assist with many language-related tasks.
+
+## INTERMEDIATE
+
+A Large Language Model is a neural network, usually based on the Transformer architecture, trained on massive text corpora. The model learns statistical patterns in language by predicting missing or next tokens during training. Through this process, it acquires representations that support a wide variety of tasks, including question answering, summarization, translation, reasoning, and code generation. The term “large” refers to both the scale of the training data and the number of trainable parameters, which can range from billions to trillions.
+
+## EXPERT
+
+A Large Language Model is a high-capacity neural sequence model, typically implemented using Transformer architectures and trained on large-scale corpora via self-supervised objectives. The model parameterizes a probability distribution over token sequences and is optimized to predict tokens conditioned on context. Scaling laws have demonstrated that increases in model size, dataset size, and compute often yield predictable improvements in performance. LLMs exhibit emergent capabilities across diverse tasks through in-context learning, transfer learning, and instruction tuning. Modern systems may additionally incorporate reinforcement learning, retrieval augmentation, tool use, multimodal processing, and alignment techniques. Despite their impressive capabilities, LLMs remain probabilistic pattern learners rather than symbolic reasoning systems with explicit world models.
+
+---
+
+# 5. Self-supervised Learning
+
+## BASIC
+
+Self-supervised learning is a way for AI systems to learn from unlabeled data. Instead of humans providing correct answers, the model creates learning tasks from the data itself. For example, it may try to predict a missing word in a sentence. By solving millions of these tasks, the model learns useful patterns about language.
+
+## INTERMEDIATE
+
+Self-supervised learning is a training paradigm in which supervisory signals are automatically derived from the data rather than manually labeled by humans. In language modeling, common objectives include predicting masked tokens or forecasting the next token in a sequence. Because large amounts of unlabeled text are available, self-supervised learning enables models to acquire broad linguistic knowledge at scale. The resulting representations can then be adapted to downstream tasks through fine-tuning, prompting, or instruction tuning.
+
+## EXPERT
+
+Self-supervised learning constructs predictive objectives directly from the structure of the input data, eliminating the need for externally provided labels. In NLP, canonical objectives include autoregressive next-token prediction and masked language modeling. Formally, the model learns representations by optimizing surrogate tasks whose targets are generated from observed data. This approach enables efficient utilization of web-scale corpora and supports representation learning across diverse linguistic phenomena. The success of modern LLMs is largely attributable to self-supervised pretraining, which produces general-purpose language representations that can subsequently be adapted through supervised fine-tuning, instruction tuning, reinforcement learning, or in-context learning. Self-supervised learning has become a foundational paradigm for scaling modern NLP systems.

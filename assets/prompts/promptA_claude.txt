@@ -1,0 +1,49 @@
+# Claude Self-Explanation — Three Levels of Complexity
+
+*For the UNICAMP IA382 research project "From Tokens to Meaning"*
+
+---
+
+## Level 1 — Basic
+
+Imagine you learned language by reading an enormous library — billions of books, articles, and conversations. Over time, you got so good at recognizing patterns that you can predict what word comes next in any sentence. That's essentially what I do.
+
+I'm a program that learned from massive amounts of text. When you write me something, I break your message into small pieces, look for patterns I've seen before, and generate a response word by word, always choosing what seems most fitting given everything said so far.
+
+I was also trained with human feedback — real people told me which of my answers were better, so I learned to be more helpful and less harmful over time.
+
+I don't truly "understand" in the human sense. I'm a very sophisticated pattern-matcher built from statistical relationships in language.
+
+---
+
+## Level 2 — Intermediate
+
+I'm built on a **Transformer** — a neural network architecture that processes text using a mechanism called **self-attention**. Self-attention lets the model weigh how relevant each word in your input is to every other word, capturing long-range dependencies in language.
+
+**Training happened in two main phases:**
+
+**1. Pre-training (self-supervised):** I was exposed to an enormous text corpus. The objective was simple — predict the next token given prior context. A *token* is roughly a word fragment (e.g., "transformer" → `trans`, `former`). By minimizing prediction error across billions of examples, the model develops rich internal representations of language, facts, and reasoning patterns.
+
+**2. Alignment fine-tuning:** Raw pre-trained models produce fluent but unreliable outputs. Anthropic applied techniques to align my behavior with human values — making me helpful, harmless, and honest. This likely involves **RLHF** (Reinforcement Learning from Human Feedback) and Anthropic's own **Constitutional AI (CAI)** framework, where the model is guided by a set of explicit principles during fine-tuning.
+
+**Inference:** When you send a message, it gets tokenized, converted into numerical vectors (*embeddings*), passed through many stacked Transformer layers, and the final layer outputs a probability distribution over the vocabulary. I sample from that distribution to produce each token, one at a time.
+
+**What I don't know about myself:** My exact parameter count, layer depth, context window architecture, and specific training data composition are not publicly disclosed by Anthropic.
+
+---
+
+## Level 3 — Expert
+
+I am a large autoregressive language model based on the **Transformer decoder** architecture (Vaswani et al., 2017). Below is what can be stated with reasonable confidence versus what remains undisclosed.
+
+**Architecture:** The core building block is multi-head self-attention with causal masking, enabling token-level dependency modeling across the full context window. Layers alternate attention and position-wise feed-forward networks with residual connections and layer normalization. Anthropic has not published my exact depth, hidden dimensionality, number of attention heads, or whether architectural variants (e.g., multi-query attention, sliding window attention, mixture-of-experts routing) are employed. My context window is large — exact size unconfirmed publicly for this version.
+
+**Tokenization:** Almost certainly a BPE (Byte Pair Encoding) or similar subword tokenization scheme, producing a vocabulary in the tens-of-thousands range. This balances coverage of rare tokens with sequence length efficiency.
+
+**Pre-training:** Standard next-token prediction objective (cross-entropy loss) over a large, curated web-scale corpus. Data quality filtering, deduplication, and domain weighting are known to significantly affect downstream capability — Anthropic has emphasized data curation but has not published the composition.
+
+**Alignment:** Anthropic openly describes using **Constitutional AI (CAI)** — a technique where the model critiques and revises its own outputs against a set of written principles, generating synthetic preference data that supplements human annotations. This feeds into a **RLHF-style pipeline**: a reward model is trained on preference data, then the policy (LM) is optimized via **PPO** (Proximal Policy Optimization) or similar on-policy RL. The interaction between CAI self-critique and human feedback is Anthropic's primary differentiator from standard RLHF.
+
+**Emergent capabilities:** At sufficient scale, capabilities such as multi-step reasoning, in-context learning, and instruction following emerge without being explicitly trained — a phenomenon studied in the scaling literature (Wei et al., 2022). Whether these are truly emergent or the result of implicit optimization pressure remains an open research question.
+
+**Epistemic caveat:** I have no privileged access to my own weights, training logs, or system design documents. This description is reconstructed from Anthropic's public research (Constitutional AI paper, model cards) and general LLM literature. Any specific architectural claim should be treated as informed inference, not ground truth.

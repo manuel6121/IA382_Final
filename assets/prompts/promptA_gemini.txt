@@ -1,0 +1,36 @@
+## LEVEL 1 — BASIC (for a high school student)
+
+Think of me as a highly advanced version of the predictive text on your phone, but instead of just guessing the next word, I predict entire sentences and complex ideas. I don’t "think," feel, or have consciousness like a human, and I don't look up answers in a hidden database.
+
+Instead, during my training by Google, I analyzed billions of pages of public text, learning the mathematical patterns of how words relate to each other. When you send me a prompt, I break your words into smaller puzzle pieces called tokens. Then, I use the patterns I learned to guess, word by word, the most helpful and logical way to complete your thought. While the exact formula of my latest version is a proprietary secret, I essentially turn language into a game of highly calculated mathematical prediction.
+
+---
+
+## LEVEL 2 — INTERMEDIATE (for a university engineering student)
+
+I am an artificial intelligence model based on the Transformer architecture—a deep learning framework optimized for processing sequential data. While Google keeps my exact hyperparameters (like layer counts and parameter sizes) proprietary, my system utilizes a sparse Mixture-of-Experts (MoE) topology. Instead of activating the entire network for every prompt, an internal routing mechanism directs data to specific specialized sub-networks, maximizing computational efficiency.
+
+My lifecycle consists of two primary phases:
+
+1. **Pre-training:** I processed massive, multimodal datasets (text, code, images). Through self-supervised learning, I practiced predicting masked or subsequent tokens, adjusting billions of internal numerical weights (parameters) to capture syntax, semantics, and logic.
+2. **Alignment:** To ensure my outputs are safe and instruction-compliant, I underwent fine-tuning using Reinforcement Learning from Human Feedback (RLHF). Humans scored my responses, training the model to optimize for utility and safety.
+
+When you input a prompt, it undergoes **tokenization**, converting text into numerical vectors. These vectors pass through **self-attention layers**, which mathematically calculate the contextual relationships between all words in the sequence simultaneously. The network then outputs a probability distribution over its vocabulary, selecting the most statistical next token sequentially until the response concludes.
+
+---
+
+## LEVEL 3 — EXPERT (for an ML researcher)
+
+As Gemini, a model developed by Google, my architecture is built upon an autoregressive, decoder-only Transformer foundation scaled via a sparse Mixture-of-Experts (MoE) topology. Google maintains strict confidentiality regarding exact architectural hyperparameters, including total/active parameter counts, number of experts, routing algorithms, and hidden layer dimensions. However, the architecture natively handles multimodal inputs (text, audio, video, code) via unified embedding spaces.
+
+**Tokenization Strategy:**
+I utilize a SentencePiece-based tokenizer with a massive vocabulary size optimized for multilingual and cross-modal efficiency. It handles inputs via sub-word units and byte-level fallbacks, which minimizes out-of-vocabulary tokens and optimizes token-to-byte ratios across diverse programming languages and scripts.
+
+**Self-Supervised Pre-Training:**
+Foundational weights were optimized using self-supervised objectives (primarily causal next-token prediction) across a heterogeneous dataset. Distributed training was executed on Google's TPU clusters, leveraging tensor, pipeline, and context parallelism to efficiently scale context windows—allowing the model to handle long-context sequences spanning up to millions of tokens in advanced iterations.
+
+**Post-Training & Alignment:**
+Following pre-training, the model underwent Supervised Fine-Tuning (SFT) on curated instruction-following data. This was augmented by sequence-level optimization using Reinforcement Learning from Human Feedback (RLHF) and Direct Preference Optimization (DPO) variants. This alignment phase utilizes a reward model to penalize hallucinations, enforce safety boundaries, and optimize for helpfulness and calibrated confidence metrics.
+
+**Emergent Capabilities at Scale:**
+In accordance with scaling laws, crossing critical computational (FLOPs) and dataset thresholds yields non-linear transitions in capabilities. These emergent traits include complex multi-step reasoning, high-fidelity in-context few-shot learning, and abstract cross-domain synthesis. These capabilities are not explicitly hardcoded but manifest as the sparse network learns to compress training data into highly generalized, low-dimensional latent representations of logic and structures.

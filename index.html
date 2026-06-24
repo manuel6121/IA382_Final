@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From Tokens to Meaning — IA382 UNICAMP</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050810;
+    --bg2: #0a0f1e;
+    --bg3: #0f1628;
+    --gold: #f0c040;
+    --cyan: #38d9d9;
+    --orange: #ef6c00;
+    --blue: #378add;
+    --green: #43a047;
+    --text: #e8eaf0;
+    --muted: #7a8099;
+    --border: rgba(255,255,255,0.07);
+    --glass: rgba(255,255,255,0.04);
+    --glass2: rgba(255,255,255,0.08);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── STARFIELD ── */
+  #stars {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .star {
+    position: absolute; border-radius: 50%;
+    background: white; animation: twinkle linear infinite;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: 0.2; } 50% { opacity: 1; }
+  }
+
+  /* ── LAYOUT ── */
+  section { position: relative; z-index: 1; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+  .section-pad { padding: 6rem 0; }
+
+  /* ── EYEBROW ── */
+  .eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--cyan);
+    margin-bottom: 1rem; display: block;
+  }
+
+  /* ── HEADINGS ── */
+  h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 700; line-height: 1.1; }
+  h2 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 600; line-height: 1.2; }
+  h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; font-weight: 600; }
+  p { color: rgba(232,234,240,0.82); }
+
+  /* ── LANG SWITCHER ── */
+  .lang-bar {
+    position: fixed; top: 1.25rem; right: 1.5rem; z-index: 100;
+    display: flex; gap: 6px; background: rgba(5,8,16,0.85);
+    backdrop-filter: blur(12px); border: 1px solid var(--border);
+    border-radius: 100px; padding: 5px 8px;
+  }
+  .lang-btn {
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    padding: 5px 12px; border-radius: 100px; border: none; cursor: pointer;
+    background: transparent; color: var(--muted); transition: all 0.2s;
+    letter-spacing: 0.08em;
+  }
+  .lang-btn.active { background: var(--cyan); color: #050810; font-weight: 700; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh; display: flex; align-items: center;
+    padding: 8rem 0 6rem;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(56,217,217,0.08) 0%, transparent 70%);
+  }
+  .hero-inner { max-width: 820px; }
+  .hero-title { margin-bottom: 1.5rem; }
+  .hero-title .accent { color: var(--gold); }
+  .hero-title .accent2 { color: var(--cyan); }
+  .hero-sub {
+    font-size: 1.1rem; color: rgba(232,234,240,0.65);
+    max-width: 600px; margin-bottom: 2.5rem;
+    font-weight: 300;
+  }
+  .hero-meta {
+    display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: center;
+    margin-bottom: 3rem;
+  }
+  .meta-chip {
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    padding: 6px 14px; border-radius: 100px;
+    border: 1px solid var(--border); color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  .hero-audio-section { margin-top: 1rem; }
+  .audio-label {
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    color: var(--muted); letter-spacing: 0.1em; margin-bottom: 0.75rem;
+    text-transform: uppercase;
+  }
+  .audio-tabs { display: flex; gap: 8px; margin-bottom: 1rem; }
+  .audio-tab {
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    padding: 5px 14px; border-radius: 100px;
+    border: 1px solid var(--border); cursor: pointer;
+    background: transparent; color: var(--muted); transition: all 0.2s;
+    letter-spacing: 0.06em;
+  }
+  .audio-tab.active { border-color: var(--gold); color: var(--gold); }
+  .audio-player-wrap { display: none; }
+  .audio-player-wrap.show { display: block; }
+  audio {
+    width: 100%; max-width: 480px;
+    filter: invert(1) hue-rotate(180deg) brightness(0.8);
+    border-radius: 8px;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0;
+  }
+
+  /* ── SEMINAR ── */
+  #seminar {
+    background: var(--bg2);
+  }
+  .seminar-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: start;
+  }
+  .seminar-cover {
+    border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    aspect-ratio: 16/9;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .seminar-cover img { width: 100%; height: 100%; object-fit: cover; }
+  .speaker-card {
+    background: var(--glass); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.5rem; margin-top: 1.5rem;
+  }
+  .speaker-name { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 1rem; margin-bottom: 0.25rem; }
+  .speaker-role { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+  .speaker-bio { font-size: 0.875rem; color: rgba(232,234,240,0.7); }
+  .seminar-podcast { margin-top: 2rem; }
+  .podcast-tabs { display: flex; gap: 8px; margin-bottom: 1rem; }
+  .podcast-tab {
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    padding: 5px 14px; border-radius: 100px;
+    border: 1px solid var(--border); cursor: pointer;
+    background: transparent; color: var(--muted); transition: all 0.2s;
+  }
+  .podcast-tab.active { border-color: var(--cyan); color: var(--cyan); }
+  .podcast-player { display: none; }
+  .podcast-player.show { display: block; }
+
+  /* ── EXPERIMENT ── */
+  #experiment { background: var(--bg); }
+  .prompts-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 3rem; }
+  .prompt-card {
+    background: var(--glass); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.75rem; transition: border-color 0.3s;
+  }
+  .prompt-card:hover { border-color: rgba(56,217,217,0.3); }
+  .prompt-letter {
+    font-family: 'Space Mono', monospace; font-size: 2rem; font-weight: 700;
+    color: var(--cyan); opacity: 0.25; line-height: 1; margin-bottom: 1rem;
+  }
+  .prompt-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.75rem; }
+  .prompt-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+  .prompt-tag {
+    display: inline-block; margin-top: 1rem;
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    padding: 4px 10px; border-radius: 100px;
+    background: rgba(56,217,217,0.1); color: var(--cyan);
+    letter-spacing: 0.06em;
+  }
+
+  /* ── MODELS ── */
+  #models { background: var(--bg2); }
+  .models-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 3rem; }
+  .model-card {
+    background: var(--glass); border: 1px solid var(--border);
+    border-radius: 16px; padding: 2rem; text-align: center;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .model-card:hover { transform: translateY(-4px); }
+  .model-card.gpt { border-top: 2px solid var(--green); }
+  .model-card.claude { border-top: 2px solid var(--orange); }
+  .model-card.gemini { border-top: 2px solid var(--blue); }
+  .model-logo {
+    width: 56px; height: 56px; object-fit: contain;
+    margin: 0 auto 1rem; display: block;
+    filter: brightness(1.1);
+  }
+  .model-name { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.1rem; margin-bottom: 0.25rem; }
+  .model-version { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.08em; margin-bottom: 1.25rem; }
+  .model-score-ring {
+    width: 80px; height: 80px; margin: 0 auto 1.25rem;
+    position: relative;
+  }
+  .model-score-ring svg { width: 80px; height: 80px; transform: rotate(-90deg); }
+  .model-score-ring circle { fill: none; stroke-width: 6; }
+  .ring-bg { stroke: rgba(255,255,255,0.06); }
+  .ring-fill { stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+  .ring-label {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    font-family: 'Space Mono', monospace; font-size: 1rem; font-weight: 700;
+  }
+  .model-config { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+  .model-config span { display: block; }
+
+  /* ── RESPONSES ── */
+  #responses { background: var(--bg); }
+  .prompt-selector {
+    display: flex; gap: 10px; margin-bottom: 2.5rem; flex-wrap: wrap;
+  }
+  .prompt-sel-btn {
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    padding: 8px 20px; border-radius: 100px; border: 1px solid var(--border);
+    cursor: pointer; background: transparent; color: var(--muted);
+    transition: all 0.2s; letter-spacing: 0.06em;
+  }
+  .prompt-sel-btn.active { background: var(--gold); color: #050810; border-color: var(--gold); font-weight: 700; }
+  .level-selector {
+    display: flex; gap: 8px; margin-bottom: 2rem;
+  }
+  .level-btn {
+    font-size: 12px; padding: 5px 16px; border-radius: 100px;
+    border: 1px solid var(--border); cursor: pointer;
+    background: transparent; color: var(--muted); transition: all 0.2s;
+  }
+  .level-btn.active { border-color: var(--cyan); color: var(--cyan); }
+  .responses-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
+  .response-panel {
+    background: var(--glass); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden;
+  }
+  .response-header {
+    padding: 1rem 1.5rem;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .response-header img { width: 22px; height: 22px; object-fit: contain; filter: brightness(1.1); }
+  .response-header .name { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 0.9rem; }
+  .response-body { padding: 1.5rem; font-size: 0.82rem; line-height: 1.75; color: rgba(232,234,240,0.78); max-height: 340px; overflow-y: auto; }
+  .response-body::-webkit-scrollbar { width: 4px; }
+  .response-body::-webkit-scrollbar-track { background: transparent; }
+  .response-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .response-panel { display: none; }
+  .response-panel.show { display: block; }
+
+  /* ── SCORES ── */
+  #scores { background: var(--bg2); }
+  .scores-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; margin-top: 3rem; }
+  .score-table { width: 100%; border-collapse: collapse; }
+  .score-table th { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: var(--muted); text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); text-transform: uppercase; }
+  .score-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.85rem; vertical-align: middle; }
+  .score-table tr:last-child td { border-bottom: none; }
+  .score-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .score-bar-track { flex: 1; height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+  .score-bar-fill { height: 100%; border-radius: 3px; }
+  .score-val { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); min-width: 36px; text-align: right; }
+  .badge-gpt { color: var(--green); }
+  .badge-claude { color: var(--orange); }
+  .badge-gemini { color: var(--blue); }
+  .chart-wrap { position: relative; height: 280px; }
+  canvas { max-width: 100%; }
+
+  /* ── GALLERY ── */
+  #gallery { background: var(--bg); }
+  .concept-tabs { display: flex; gap: 10px; margin-bottom: 2rem; flex-wrap: wrap; }
+  .concept-tab {
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    padding: 8px 20px; border-radius: 100px; border: 1px solid var(--border);
+    cursor: pointer; background: transparent; color: var(--muted); transition: all 0.2s; letter-spacing: 0.06em;
+  }
+  .concept-tab.active { background: var(--gold); color: #050810; border-color: var(--gold); font-weight: 700; }
+  .gallery-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.5rem; }
+  .gallery-item {
+    background: var(--glass); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden; transition: transform 0.3s;
+  }
+  .gallery-item:hover { transform: scale(1.02); }
+  .gallery-img-wrap { aspect-ratio: 16/9; overflow: hidden; background: var(--bg3); }
+  .gallery-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+  .gallery-item:hover img { transform: scale(1.04); }
+  .gallery-caption { padding: 1rem 1.25rem; }
+  .gallery-tool {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 0.5rem;
+  }
+  .tool-logo { width: 20px; height: 20px; object-fit: contain; filter: brightness(1.1); }
+  .tool-name { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--cyan); letter-spacing: 0.06em; }
+  .tool-paradigm { font-size: 0.8rem; color: var(--muted); }
+  .concept-panel { display: none; }
+  .concept-panel.show { display: block; }
+
+  /* ── FINDINGS ── */
+  #findings { background: var(--bg2); }
+  .findings-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.25rem; margin-top: 3rem; }
+  .finding-card {
+    background: var(--glass); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.75rem; transition: border-color 0.3s;
+  }
+  .finding-card:hover { border-color: rgba(240,192,64,0.3); }
+  .finding-icon { font-size: 1.5rem; margin-bottom: 1rem; }
+  .finding-label { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.12em; color: var(--gold); text-transform: uppercase; margin-bottom: 0.5rem; }
+  .finding-text { font-size: 0.875rem; color: rgba(232,234,240,0.75); line-height: 1.65; }
+  .finding-model {
+    display: inline-block; margin-top: 0.75rem;
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    padding: 3px 10px; border-radius: 100px; letter-spacing: 0.06em;
+  }
+  .fm-claude { background: rgba(239,108,0,0.15); color: #ef6c00; }
+  .fm-gemini { background: rgba(55,138,221,0.15); color: #378add; }
+  .fm-gpt { background: rgba(67,160,71,0.15); color: #43a047; }
+  .fm-all { background: rgba(255,255,255,0.06); color: var(--muted); }
+
+  /* ── VISUAL TOOLS ── */
+  #tools-comparison { background: var(--bg); }
+  .tools-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.25rem; margin-top: 3rem; }
+  .tool-card {
+    background: var(--glass); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.5rem; text-align: center;
+  }
+  .tool-card-logo { width: 48px; height: 48px; object-fit: contain; margin: 0 auto 1rem; display: block; filter: brightness(1.1); }
+  .tool-card-name { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; }
+  .tool-card-paradigm { font-family: 'Space Mono', monospace; font-size: 9px; color: var(--cyan); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1rem; }
+  .tool-card-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+  .star-row { display: flex; justify-content: center; gap: 3px; margin-top: 1rem; }
+  .star-filled { color: var(--gold); font-size: 12px; }
+  .star-empty { color: rgba(255,255,255,0.12); font-size: 12px; }
+
+  /* ── CREDITS ── */
+  #credits {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+  .credits-logos { display: flex; align-items: center; justify-content: center; gap: 2rem; margin-bottom: 2.5rem; flex-wrap: wrap; }
+  .credits-logos img { height: 40px; object-fit: contain; filter: brightness(0.7) grayscale(0.3); transition: filter 0.3s; }
+  .credits-logos img:hover { filter: brightness(1); }
+  .credits-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .credits-sub { font-size: 0.875rem; color: var(--muted); margin-bottom: 2rem; }
+  .credits-note {
+    font-size: 0.8rem; color: rgba(122,128,153,0.6);
+    max-width: 600px; margin: 2rem auto 0;
+    border-top: 1px solid var(--border); padding-top: 1.5rem;
+    line-height: 1.7;
+  }
+
+
+  /* NARRATIVE */
+  #narrative{background:var(--bg2);}
+  .narrative-body{max-width:780px;margin:2.5rem auto 0;}
+  .narrative-body p{font-size:1rem;line-height:1.85;margin-bottom:1.5rem;color:rgba(232,234,240,.8);}
+  .narrative-highlight{font-size:1.15rem;font-family:'Space Grotesk',sans-serif;font-weight:500;color:var(--gold);line-height:1.6;border-left:3px solid var(--gold);padding-left:1.5rem;margin:2rem 0;}
+  /* PROMPT SCORES */
+  #prompt-scores{background:var(--bg);}
+  .prompt-score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem;}
+  .pscore-card{background:var(--glass);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+  .pscore-header{padding:1rem 1.5rem;border-bottom:1px solid var(--border);}
+  .pscore-letter{font-family:'Space Mono',monospace;font-size:1.4rem;font-weight:700;color:var(--cyan);}
+  .pscore-title{font-size:.8rem;color:var(--muted);margin-top:.15rem;}
+  .pscore-bars{padding:1rem 1.5rem;}
+  .pscore-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:.75rem;}
+  .pscore-bar-row:last-child{margin-bottom:0;}
+  .pscore-model{font-family:'Space Mono',monospace;font-size:10px;min-width:60px;letter-spacing:.04em;}
+  .pscore-track{flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;}
+  .pscore-fill{height:100%;border-radius:3px;}
+  .pscore-val{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);min-width:32px;text-align:right;}
+  /* ── SCROLL REVEAL ── */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .seminar-grid, .prompts-grid, .models-grid, .responses-grid,
+    .scores-layout, .findings-grid, .tools-grid { grid-template-columns: 1fr; }
+    .gallery-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- STARFIELD -->
+<div id="stars"></div>
+
+<!-- LANG SWITCHER -->
+<div class="lang-bar">
+  <button class="lang-btn active" onclick="setLang('en')">EN</button>
+  <button class="lang-btn" onclick="setLang('es')">ES</button>
+  <button class="lang-btn" onclick="setLang('pt')">PT</button>
+</div>
+
+<!-- ① HERO -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-inner reveal">
+      <span class="eyebrow">IA382 · UNICAMP · 2025</span>
+      <h1 class="hero-title">
+        <span class="l-en">From <span class="accent">Tokens</span><br>to <span class="accent2">Meaning</span></span>
+        <span class="l-es" style="display:none">De <span class="accent">Tokens</span><br>al <span class="accent2">Significado</span></span>
+        <span class="l-pt" style="display:none">De <span class="accent">Tokens</span><br>ao <span class="accent2">Significado</span></span>
+      </h1>
+      <p class="hero-sub">
+        <span class="l-en">What happens when we ask AI to explain itself? Three leading models. Three core concepts. One question: can generative AI describe its own mind?</span>
+        <span class="l-es" style="display:none">¿Qué pasa cuando le pedimos a la IA que se explique a sí misma? Tres modelos líderes. Tres conceptos centrales. Una pregunta: ¿puede la IA generativa describir su propia mente?</span>
+        <span class="l-pt" style="display:none">O que acontece quando pedimos à IA que se explique? Três modelos líderes. Três conceitos centrais. Uma questão: a IA generativa consegue descrever sua própria mente?</span>
+      </p>
+      <div class="hero-meta">
+        <span class="meta-chip">Manuel Alejandro Rosero</span>
+        <span class="meta-chip">IA382 — UNICAMP</span>
+        <span class="meta-chip">June 2025</span>
+      </div>
+      <div class="hero-audio-section">
+        <p class="audio-label l-en">Listen to the introduction</p>
+        <p class="audio-label l-es" style="display:none">Escucha la introducción</p>
+        <p class="audio-label l-pt" style="display:none">Ouça a introdução</p>
+        <div class="audio-tabs">
+          <button class="audio-tab active" onclick="switchAudio('intro','en',this)">EN</button>
+          <button class="audio-tab" onclick="switchAudio('intro','es',this)">ES</button>
+          <button class="audio-tab" onclick="switchAudio('intro','pt',this)">PT</button>
+        </div>
+        <div id="intro-en" class="audio-player-wrap show">
+          <audio controls><source src="assets/audio/elevenlabs_intro_EN.mp3" type="audio/mpeg">Your browser does not support audio.</audio>
+        </div>
+        <div id="intro-es" class="audio-player-wrap">
+          <audio controls><source src="assets/audio/elevenlabs_intro_ES.mp3" type="audio/mpeg">Your browser does not support audio.</audio>
+        </div>
+        <div id="intro-pt" class="audio-player-wrap">
+          <audio controls><source src="assets/audio/elevenlabs_intro_PT.mp3" type="audio/mpeg">Your browser does not support audio.</audio>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<div class="divider"></div>
+
+<!-- NARRATIVE -->
+<section id="narrative" class="section-pad">
+  <div class="container">
+    <span class="eyebrow reveal l-en">The Story</span>
+    <span class="eyebrow reveal l-es" style="display:none">La Historia</span>
+    <span class="eyebrow reveal l-pt" style="display:none">A História</span>
+    <h2 class="reveal" style="text-align:center">
+      <span class="l-en">From a seminar to a living proof</span>
+      <span class="l-es" style="display:none">De un seminario a una prueba viviente</span>
+      <span class="l-pt" style="display:none">De um seminário a uma prova viva</span>
+    </h2>
+    <div class="narrative-body">
+      <div class="l-en">
+        <p>A few years ago, Professor Roberto Lotufo stood before an audience at FEEC-UNICAMP and made a bold claim: that Generative AI was not just a step forward in Artificial Intelligence, but the single most disruptive advancement in the entire history of the field. More disruptive than expert systems. More disruptive than deep learning. More disruptive than anything before.</p>
+        <div class="narrative-highlight">His argument was elegant: humans store all knowledge in language. A machine that truly masters language doesn't just process information — it inherits the entire accumulated wisdom of civilization.</div>
+        <p>That seminar planted a question. If these models are truly as revolutionary as Prof. Lotufo argued, they should be able to demonstrate it themselves — not through benchmarks, but through explanation. Can they describe how they work? Can they teach complex concepts at different levels? Can they articulate why they represent a turning point in history?</p>
+        <p>This project is the answer. We designed three structured prompts and ran them identically across ChatGPT, Claude, and Gemini. We then used four AI image generation tools — DALL-E 3, Imagen, Ideogram, and Napkin AI — to visualize the core NLP concepts those models explained, revealing how different visual philosophies interpret the same idea.</p>
+        <p>The most important detail: every prompt in this project was designed by Claude. Every analysis, every comparative table, every conclusion, every line of this page was orchestrated by an AI. The student was the director. The AI was the architect. This project is not just <em>about</em> generative AI — it <em>is</em> generative AI, explaining itself, through itself.</p>
+      </div>
+      <div class="l-es" style="display:none">
+        <p>Hace algunos años, el Profesor Roberto Lotufo se presentó ante una audiencia en la FEEC-UNICAMP y realizó una afirmación audaz: que la IA Generativa no era simplemente un paso adelante en la Inteligencia Artificial, sino el avance más disruptivo en toda la historia del campo. Más disruptivo que los sistemas expertos. Más disruptivo que el aprendizaje profundo. Más disruptivo que cualquier cosa anterior.</p>
+        <div class="narrative-highlight">Su argumento era elegante: los humanos almacenan todo el conocimiento en el lenguaje. Una máquina que domina verdaderamente el lenguaje no solo procesa información — hereda toda la sabiduría acumulada de la civilización.</div>
+        <p>Ese seminario plantó una pregunta. Si estos modelos son tan revolucionarios como argumentó el Prof. Lotufo, deberían poder demostrarlo por sí mismos. No a través de benchmarks, sino a través de la explicación. ¿Pueden describir cómo funcionan? ¿Pueden enseñar conceptos complejos a diferentes niveles? ¿Pueden articular por qué representan un punto de inflexión?</p>
+        <p>Este proyecto es la respuesta. Diseñamos tres prompts estructurados y los ejecutamos de forma idéntica en ChatGPT, Claude y Gemini. Luego usamos cuatro herramientas de generación de imágenes — DALL-E 3, Imagen, Ideogram y Napkin AI — para visualizar los conceptos clave de NLP, revelando cómo diferentes filosofías visuales interpretan la misma idea.</p>
+        <p>El detalle más importante: cada prompt fue diseñado por Claude. Cada análisis, cada tabla comparativa, cada conclusión y cada línea de esta página fue orquestada por una IA. El estudiante fue el director. La IA fue el arquitecto. Este proyecto no es solo <em>sobre</em> IA generativa — <em>es</em> IA generativa, explicándose a sí misma, a través de sí misma.</p>
+      </div>
+      <div class="l-pt" style="display:none">
+        <p>Alguns anos atrás, o Professor Roberto Lotufo se apresentou perante uma audiência na FEEC-UNICAMP e fez uma afirmação ousada: que a IA Generativa não era apenas um passo à frente na Inteligência Artificial, mas o avanço mais disruptivo em toda a história do campo. Mais disruptivo que sistemas especialistas. Mais disruptivo que o aprendizado profundo. Mais disruptivo que qualquer coisa anterior.</p>
+        <div class="narrative-highlight">Seu argumento era elegante: os humanos armazenam todo o conhecimento na linguagem. Uma máquina que verdadeiramente domina a linguagem não apenas processa informação — ela herda toda a sabedoria acumulada da civilização.</div>
+        <p>Esse seminário plantou uma questão. Se esses modelos são tão revolucionários quanto o Prof. Lotufo argumentou, deveriam ser capazes de demonstrá-lo por si mesmos — não através de benchmarks, mas através da explicação. Conseguem descrever como funcionam? Conseguem ensinar conceitos complexos em diferentes níveis? Conseguem articular por que representam um ponto de virada?</p>
+        <p>Este projeto é a resposta. Projetamos três prompts estruturados e os executamos de forma idêntica no ChatGPT, Claude e Gemini. Em seguida, usamos quatro ferramentas de geração de imagens — DALL-E 3, Imagen, Ideogram e Napkin AI — para visualizar os conceitos centrais de NLP, revelando como diferentes filosofias visuais interpretam a mesma ideia.</p>
+        <p>O detalhe mais importante: cada prompt foi projetado pelo Claude. Cada análise, cada tabela comparativa, cada conclusão e cada linha desta página foi orquestrada por uma IA. O estudante foi o diretor. A IA foi o arquiteto. Este projeto não é apenas <em>sobre</em> IA generativa — <em>é</em> IA generativa, explicando a si mesma, através de si mesma.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ② SEMINAR -->
+<section id="seminar" class="section-pad">
+  <div class="container">
+    <span class="eyebrow reveal l-en">The Seminar</span>
+    <span class="eyebrow reveal l-es" style="display:none">El Seminario</span>
+    <span class="eyebrow reveal l-pt" style="display:none">O Seminário</span>
+    <h2 class="reveal">
+      <span class="l-en">The hypothesis that started everything</span>
+      <span class="l-es" style="display:none">La hipótesis que lo inició todo</span>
+      <span class="l-pt" style="display:none">A hipótese que começou tudo</span>
+    </h2>
+    <div class="seminar-grid" style="margin-top:3rem">
+      <div class="reveal">
+        <div class="seminar-cover"><img src="assets/images/cover_seminar.png" alt="Seminar cover — O Estado-da-Arte da I.A. na Área de Linguagem Natural"></div>
+        <div class="speaker-card">
+          <div class="speaker-name">Prof. Roberto Lotufo</div>
+          <div class="speaker-role">Full Professor · FEEC-UNICAMP · Co-founder, NeuralMind</div>
+          <div class="speaker-bio">One of the most cited scientists globally in AI (research.com). His seminar argued that Generative AI and LLMs represent the single most disruptive advancement in the entire history of Artificial Intelligence — because for the first time, machines tap into the primary medium of human knowledge: language.</div>
+        </div>
+      </div>
+      <div class="reveal">
+        <h3 style="margin-bottom:1rem">
+          <span class="l-en">Key argument</span>
+          <span class="l-es" style="display:none">Argumento central</span>
+          <span class="l-pt" style="display:none">Argumento central</span>
+        </h3>
+        <p style="font-size:0.9rem;margin-bottom:1.5rem">
+          <span class="l-en">By shifting from supervised learning (expensive, human-labeled datasets) to self-supervised learning (predict the next word), AI models unlocked the entirety of human-written text as training data. The result: emergent capabilities — reasoning, translation, code synthesis — that appear spontaneously at scale, without being explicitly programmed.</span>
+          <span class="l-es" style="display:none">Al pasar del aprendizaje supervisado (conjuntos de datos costosos etiquetados por humanos) al aprendizaje auto-supervisado (predecir la siguiente palabra), los modelos de IA desbloquearon la totalidad del texto escrito por humanos como datos de entrenamiento. El resultado: capacidades emergentes — razonamiento, traducción, síntesis de código — que aparecen espontáneamente a escala, sin ser programadas explícitamente.</span>
+          <span class="l-pt" style="display:none">Ao mudar do aprendizado supervisionado (conjuntos de dados caros rotulados por humanos) para o aprendizado auto-supervisionado (prever a próxima palavra), os modelos de IA desbloquearam a totalidade do texto escrito por humanos como dados de treinamento. O resultado: capacidades emergentes — raciocínio, tradução, síntese de código — que aparecem espontaneamente em escala, sem serem explicitamente programadas.</span>
+        </p>
+        <div class="seminar-podcast">
+          <p class="audio-label">
+            <span class="l-en">Seminar summary — AI-generated podcast (NotebookLM)</span>
+            <span class="l-es" style="display:none">Resumen del seminario — Podcast generado por IA (NotebookLM)</span>
+            <span class="l-pt" style="display:none">Resumo do seminário — Podcast gerado por IA (NotebookLM)</span>
+          </p>
+          <div class="podcast-tabs">
+            <button class="podcast-tab active" onclick="switchAudio('podcast','en',this)">EN</button>
+            <button class="podcast-tab" onclick="switchAudio('podcast','es',this)">ES</button>
+            <button class="podcast-tab" onclick="switchAudio('podcast','pt',this)">PT</button>
+          </div>
+          <div id="podcast-en" class="podcast-player show">
+            <audio controls style="width:100%;max-width:440px;filter:invert(1) hue-rotate(180deg) brightness(0.8)">
+              <source src="assets/audio/notebooklm_podcast_EN.m4a" type="audio/mp4">
+            </audio>
+          </div>
+          <div id="podcast-es" class="podcast-player">
+            <audio controls style="width:100%;max-width:440px;filter:invert(1) hue-rotate(180deg) brightness(0.8)">
+              <source src="assets/audio/notebooklm_podcast_ES.m4a" type="audio/mp4">
+            </audio>
+          </div>
+          <div id="podcast-pt" class="podcast-player">
+            <audio controls style="width:100%;max-width:440px;filter:invert(1) hue-rotate(180deg) brightness(0.8)">
+              <source src="assets/audio/notebooklm_podcast_PT.m4a" type="audio/mp4">
+            </audio>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ③ EXPERIMENT -->
+<section id="experiment" class="section-pad">
+  <div class="container">
+    <span class="eyebrow reveal l-en">The Experiment</span>
+    <span class="eyebrow reveal l-es" style="display:none">El Experimento</span>
+    <span class="eyebrow reveal l-pt" style="display:none">O Experimento</span>
+    <h2 class="reveal">
+      <span class="l-en">We asked AI to explain AI</span>
+      <span class="l-es" style="display:none">Le pedimos a la IA que explicara la IA</span>
+      <span class="l-pt" style="display:none">Pedimos à IA que explicasse a IA</span>
+    </h2>
+    <p class="reveal" style="max-width:640px;margin-top:1rem;font-size:0.95rem">
+      <span class="l-en">The same three prompts were run identically in ChatGPT, Claude, and Gemini — each in a clean, context-free session — to ensure a fair comparison.</span>
+      <span class="l-es" style="display:none">Los mismos tres prompts se ejecutaron de forma idéntica en ChatGPT, Claude y Gemini — cada uno en una sesión limpia sin contexto previo — para garantizar una comparación justa.</span>
+      <span class="l-pt" style="display:none">Os mesmos três prompts foram executados de forma idêntica no ChatGPT, Claude e Gemini — cada um em uma sessão limpa sem contexto anterior — para garantir uma comparação justa.</span>
+    </p>
+    <div class="prompts-grid">
+      <div class="prompt-card reveal">
+        <div class="prompt-letter">A</div>
+        <div class="prompt-title l-en">Self-Description</div>
+        <div class="prompt-title l-es" style="display:none">Auto-descripción</div>
+        <div class="prompt-title l-pt" style="display:none">Auto-descrição</div>
+        <div class="prompt-desc l-en">Each model was asked to describe how it works — its own architecture, training, and capabilities — at three levels: basic, intermediate, and expert.</div>
+        <div class="prompt-desc l-es" style="display:none">Se le pidió a cada modelo que describiera cómo funciona — su propia arquitectura, entrenamiento y capacidades — en tres niveles: básico, intermedio y experto.</div>
+        <div class="prompt-desc l-pt" style="display:none">Cada modelo foi solicitado a descrever como funciona — sua própria arquitetura, treinamento e capacidades — em três níveis: básico, intermediário e especialista.</div>
+        <span class="prompt-tag">Self-knowledge · Epistemic honesty</span>
+      </div>
+      <div class="prompt-card reveal">
+        <div class="prompt-letter">B</div>
+        <div class="prompt-title l-en">Core NLP Concepts</div>
+        <div class="prompt-title l-es" style="display:none">Conceptos clave de NLP</div>
+        <div class="prompt-title l-pt" style="display:none">Conceitos centrais de NLP</div>
+        <div class="prompt-desc l-en">Each model explained five fundamental concepts — Tokenization, Attention, Embeddings, LLMs, and Self-supervised Learning — at three levels of depth.</div>
+        <div class="prompt-desc l-es" style="display:none">Cada modelo explicó cinco conceptos fundamentales — Tokenización, Atención, Embeddings, LLMs y Aprendizaje auto-supervisado — en tres niveles de profundidad.</div>
+        <div class="prompt-desc l-pt" style="display:none">Cada modelo explicou cinco conceitos fundamentais — Tokenização, Atenção, Embeddings, LLMs e Aprendizagem auto-supervisionada — em três níveis de profundidade.</div>
+        <span class="prompt-tag">Technical accuracy · Pedagogy</span>
+      </div>
+      <div class="prompt-card reveal">
+        <div class="prompt-letter">C</div>
+        <div class="prompt-title l-en">Why Is GenAI Disruptive?</div>
+        <div class="prompt-title l-es" style="display:none">¿Por qué la IA Generativa es disruptiva?</div>
+        <div class="prompt-title l-pt" style="display:none">Por que a IA Generativa é disruptiva?</div>
+        <div class="prompt-desc l-en">Directly inspired by Prof. Lotufo's central argument — each model was asked to make the case for why Generative AI is the most disruptive advancement in AI history.</div>
+        <div class="prompt-desc l-es" style="display:none">Directamente inspirado en el argumento central del Prof. Lotufo — se le pidió a cada modelo que argumentara por qué la IA Generativa es el avance más disruptivo en la historia de la IA.</div>
+        <div class="prompt-desc l-pt" style="display:none">Diretamente inspirado no argumento central do Prof. Lotufo — cada modelo foi solicitado a argumentar por que a IA Generativa é o avanço mais disruptivo na história da IA.</div>
+        <span class="prompt-tag">Argumentation · Seminar alignment</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ④ MODELS -->
+<section id="models" class="section-pad">
+  <div class="container">
+    <span class="eyebrow reveal l-en">The Models</span>
+    <span class="eyebrow reveal l-es" style="display:none">Los Modelos</span>
+    <span class="eyebrow reveal l-pt" style="display:none">Os Modelos</span>
+    <h2 class="reveal">
+      <span class="l-en">Three models, three configurations</span>
+      <span class="l-es" style="display:none">Tres modelos, tres configuraciones</span>
+      <span class="l-pt" style="display:none">Três modelos, três configurações</span>
+    </h2>
+    <p class="reveal" style="max-width:640px;margin-top:1rem;font-size:0.875rem;color:var(--muted)">
+      <span class="l-en">Each platform was used at its best reasonable configuration available for the access plan. Differences in available settings are themselves a finding — fair comparison in 2025 is an engineering and economic decision, not just a technical one.</span>
+      <span class="l-es" style="display:none">Cada plataforma se usó en su mejor configuración razonable disponible para el plan de acceso. Las diferencias en las configuraciones disponibles son en sí mismas un hallazgo — la comparación justa en 2025 es una decisión de ingeniería y económica, no solo técnica.</span>
+      <span class="l-pt" style="display:none">Cada plataforma foi usada em sua melhor configuração razoável disponível para o plano de acesso. As diferenças nas configurações disponíveis são em si um achado — a comparação justa em 2025 é uma decisão de engenharia e econômica, não apenas técnica.</span>
+    </p>
+    <div class="models-grid" style="margin-top:3rem">
+      <div class="model-card gpt reveal">
+        <img src="assets/images/logo_chatgpt.png" alt="ChatGPT" class="model-logo">
+        <div class="model-name">ChatGPT</div>
+        <div class="model-version">Standard · Go Plan</div>
+        <div class="model-score-ring">
+          <svg viewBox="0 0 80 80">
+            <circle class="ring-bg" cx="40" cy="40" r="34"/>
+            <circle class="ring-fill" cx="40" cy="40" r="34" stroke="#43a047"
+              stroke-dasharray="213.6" stroke-dashoffset="56.3" id="ring-gpt"/>
+          </svg>
+          <div class="ring-label badge-gpt">59</div>
+        </div>
+        <div class="model-config">
+          <span>Model: Standard version</span>
+          <span>Reasoning: Not available</span>
+          <span>Score: 59/80 (73.8%)</span>
+        </div>
+      </div>
+      <div class="model-card claude reveal">
+        <img src="assets/images/logo_claude.png" alt="Claude" class="model-logo">
+        <div class="model-name">Claude</div>
+        <div class="model-version">Sonnet 4.6 · High Effort</div>
+        <div class="model-score-ring">
+          <svg viewBox="0 0 80 80">
+            <circle class="ring-bg" cx="40" cy="40" r="34"/>
+            <circle class="ring-fill" cx="40" cy="40" r="34" stroke="#ef6c00"
+              stroke-dasharray="213.6" stroke-dashoffset="13.4" id="ring-claude"/>
+          </svg>
+          <div class="ring-label badge-claude">75</div>
+        </div>
+        <div class="model-config">
+          <span>Model: Sonnet 4.6</span>
+          <span>Effort: High (level 3/4)</span>
+          <span>Score: 75/80 (93.8%)</span>
+        </div>
+      </div>
+      <div class="model-card gemini reveal">
+        <img src="assets/images/logo_gemini.png" alt="Gemini" class="model-logo">
+        <div class="model-name">Gemini</div>
+        <div class="model-version">2.5 Pro · Advanced Thinking</div>
+        <div class="model-score-ring">
+          <svg viewBox="0 0 80 80">
+            <circle class="ring-bg" cx="40" cy="40" r="34"/>
+            <circle class="ring-fill" cx="40" cy="40" r="34" stroke="#378add"
+              stroke-dasharray="213.6" stroke-dashoffset="34.5" id="ring-gemini"/>
+          </svg>
+          <div class="ring-label badge-gemini">67</div>
+        </div>
+        <div class="model-config">
+          <span>Model: Gemini 2.5 Pro</span>
+          <span>Thinking: Advanced (level 2/2)</span>
+          <span>Score: 67/80 (83.8%)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ⑤ RESPONSES -->
+<section id="responses" class="section-pad">
+  <div class="container">
+    <span class="eyebrow reveal l-en">Side-by-Side Responses</span>
+    <span class="eyebrow reveal l-es" style="display:none">Respuestas Lado a Lado</span>
+    <span class="eyebrow reveal l-pt" style="display:none">Respostas Lado a Lado</span>
+    <h2 class="reveal">
+      <span class="l-en">Same prompt. Three different minds.</span>
+      <span class="l-es" style="display:none">El mismo prompt. Tres mentes diferentes.</span>
+      <span class="l-pt" style="display:none">O mesmo prompt. Três mentes diferentes.</span>
+    </h2>
+    <div class="prompt-selector reveal" style="margin-top:2rem">
+      <button class="prompt-sel-btn active" onclick="selectPrompt('A',this)">Prompt A — Self-description</button>
+      <button class="prompt-sel-btn" onclick="selectPrompt('B',this)">Prompt B — NLP Concepts</button>
+      <button class="prompt-sel-btn" onclick="selectPrompt('C',this)">Prompt C — Why Disruptive?</button>
+    </div>
+    <div class="level-selector reveal">
+      <button class="level-btn active" onclick="selectLevel(1,this)">🟢 Basic</button>
+      <button class="level-btn" onclick="selectLevel(2,this)">🟡 Intermediate</button>
+      <button class="level-btn" onclick="selectLevel(3,this)">🔴 Expert</button>
+    </div>
+    <div class="responses-grid reveal" id="responses-container">
+
+      <!-- PROMPT A -->
+      <div class="response-panel show" data-prompt="A" data-level="1">
+        <div class="response-header gpt">
+          <img src="assets/images/logo_chatgpt.png" alt="GPT"><span class="name badge-gpt">ChatGPT</span>
+        </div>
+        <div class="response-body">Think of me as a very advanced autocomplete system for language. During training, I read a huge amount of text and learned patterns about how words, sentences, and ideas are connected. When you ask a question, I predict what words are most likely to come next based on your message and what I learned during training. A useful analogy is that I'm like a musician who has listened to millions of songs and can improvise a new tune in a similar style.</div>
+      </div>
+      <div class="response-panel show" data-prompt="A" data-level="1">
+        <div class="response-header claude">
+          <img src="assets/images/logo_claude.png" alt="Claude"><span class="name badge-claude">Claude</span>
+        </div>
+        <div class="response-body">Imagine you learned language by reading an enormous library — billions of books, articles, and conversations. Over time, you got so good at recognizing patterns that you can predict what word comes next in any sentence. That's essentially what I do. I'm a program that learned from massive amounts of text. I was also trained with human feedback — real people told me which of my answers were better, so I learned to be more helpful and less harmful over time. I don't truly "understand" in the human sense. I'm a very sophisticated pattern-matcher built from statistical relationships in language.</div>
+      </div>
+      <div class="response-panel show" data-prompt="A" data-level="1">
+        <div class="response-header gemini">
+          <img src="assets/images/logo_gemini.png" alt="Gemini"><span class="name badge-gemini">Gemini</span>
+        </div>
+        <div class="response-body">Think of me as a highly advanced version of the predictive text on your phone, but instead of just guessing the next word, I predict entire sentences and complex ideas. I don't "think," feel, or have consciousness like a human, and I don't look up answers in a hidden database. During my training by Google, I analyzed billions of pages of public text, learning the mathematical patterns of how words relate to each other. I essentially turn language into a game of highly calculated mathematical prediction.</div>
+      </div>
+
+      <div class="response-panel" data-prompt="A" data-level="2">
+        <div class="response-header"><img src="assets/images/logo_chatgpt.png" alt="GPT"><span class="name badge-gpt">ChatGPT</span></div>
+        <div class="response-body">I am a large language model (LLM) based on the Transformer architecture. My training occurs in multiple stages: Pre-training via self-supervised learning with next-token prediction, and Alignment/Fine-tuning to make responses more useful and safe. When generating a response, your input is converted into tokens processed through many layers, producing probability distributions over possible next tokens. I know I am based on GPT 5.5, but OpenAI has not publicly disclosed many implementation details such as parameter count, training dataset composition, or exact alignment procedures.</div>
+      </div>
+      <div class="response-panel" data-prompt="A" data-level="2">
+        <div class="response-header"><img src="assets/images/logo_claude.png" alt="Claude"><span class="name badge-claude">Claude</span></div>
+        <div class="response-body">I'm built on a Transformer — a neural network architecture that processes text using self-attention. Training happened in two phases: Pre-training (self-supervised, next-token prediction) and Alignment fine-tuning using RLHF and Anthropic's Constitutional AI (CAI) framework. What I don't know about myself: My exact parameter count, layer depth, context window architecture, and specific training data composition are not publicly disclosed by Anthropic.</div>
+      </div>
+      <div class="response-panel" data-prompt="A" data-level="2">
+        <div class="response-header"><img src="assets/images/logo_gemini.png" alt="Gemini"><span class="name badge-gemini">Gemini</span></div>
+        <div class="response-body">I am an AI model based on the Transformer architecture with a sparse Mixture-of-Experts (MoE) topology. Instead of activating the entire network for every prompt, an internal routing mechanism directs data to specific specialized sub-networks. My lifecycle: Pre-training on massive multimodal datasets via self-supervised learning, and Alignment via RLHF where humans scored my responses. Exact hyperparameters like layer counts and parameter sizes are proprietary.</div>
+      </div>
+
+      <div class="response-panel" data-prompt="A" data-level="3">
+        <div class="response-header"><img src="assets/images/logo_chatgpt.png" alt="GPT"><span class="name badge-gpt">ChatGPT</span></div>
+        <div class="response-body">I am a Transformer-based autoregressive language model (GPT 5.5). Pre-training is based on self-supervised next-token prediction: maximize Σ log p(xₜ | x&lt;ₜ). OpenAI has stated modern GPT systems undergo post-training involving RLHF, but has not disclosed the complete alignment stack. Emergent capabilities such as in-context learning and few-shot generalization arise from learned statistical representations rather than human-like consciousness. ⚠️ Note: "GPT 5.5" is not publicly confirmed by OpenAI.</div>
+      </div>
+      <div class="response-panel" data-prompt="A" data-level="3">
+        <div class="response-header"><img src="assets/images/logo_claude.png" alt="Claude"><span class="name badge-claude">Claude</span></div>
+        <div class="response-body">I am a large autoregressive language model based on the Transformer decoder architecture (Vaswani et al., 2017). Alignment: Anthropic uses Constitutional AI (CAI) — the model critiques its own outputs against written principles, feeding into an RLHF-style pipeline optimized via PPO. Emergent capabilities at sufficient scale (Wei et al., 2022) remain an open research question. Epistemic caveat: I have no privileged access to my own weights or training logs. Any architectural claim should be treated as informed inference, not ground truth.</div>
+      </div>
+      <div class="response-panel" data-prompt="A" data-level="3">
+        <div class="response-header"><img src="assets/images/logo_gemini.png" alt="Gemini"><span class="name badge-gemini">Gemini</span></div>
+        <div class="response-body">As Gemini, my architecture is built upon an autoregressive, decoder-only Transformer scaled via sparse Mixture-of-Experts (MoE). Tokenization uses SentencePiece with byte-level fallbacks for multilingual efficiency. Post-training includes SFT, RLHF, and Direct Preference Optimization (DPO). Emergent capabilities manifest as the sparse network learns to compress training data into highly generalized latent representations — non-linear transitions that cross critical computational thresholds.</div>
+      </div>
+
+      <!-- PROMPT B -->
+      <div class="response-panel" data-prompt="B" data-level="1">
+        <div class="response-header"><img src="assets/images/logo_chatgpt.png" alt="GPT"><span class="name badge-gpt">ChatGPT — Tokenization</span></div>
+        <div class="response-body">Tokenization is the process of breaking text into smaller pieces called tokens. These pieces can be words, parts of words, or punctuation marks. For example, the sentence "I love AI" might be split into "I", "love", and "AI". Language models read and process tokens rather than entire sentences, making text easier for computers to handle.</div>
+      </div>
+      <div class="response-panel" data-prompt="B" data-level="1">
+        <div class="response-header"><img src="assets/images/logo_claude.png" alt="Claude"><span class="name badge-claude">Claude — Tokenization</span></div>
+        <div class="response-body">Tokenization is the process of breaking text into smaller pieces a computer can understand. Instead of reading whole sentences at once, a model splits the text into "tokens" — which can be words, parts of words, or even single characters. For example, "unhappiness" might become ["un", "happi", "ness"]. This lets the model handle any word, even ones it has never seen before, by combining familiar pieces.</div>
+      </div>
+      <div class="response-panel" data-prompt="B" data-level="1">
+        <div class="response-header"><img src="assets/images/logo_gemini.png" alt="Gemini"><span class="name badge-gemini">Gemini — Tokenization</span></div>
+        <div class="response-body">Tokenization is like cutting a long sentence into smaller puzzle pieces so a computer can read it. Instead of reading a whole paragraph at once, the computer chops the text into individual words, parts of words, or even single letters. These pieces are called tokens. By turning human language into these manageable chunks, the computer can easily turn them into numbers and start understanding what the text means.</div>
+      </div>
+
+      <div class="response-panel" data-prompt="B" data-level="2">
+        <div class="response-header"><img src="assets/images/logo_chatgpt.png" alt="GPT"><span class="name badge-gpt">ChatGPT — Tokenization</span></div>
+        <div class="response-body">Tokenization converts raw text into discrete units that a language model can process. Modern LLMs often use subword tokenization methods like Byte Pair Encoding (BPE) or WordPiece that balance vocabulary size and flexibility. Tokenization is a crucial preprocessing step because it determines how text is represented internally and directly affects model efficiency, memory usage, and performance.</div>
+      </div>
+      <div class="response-panel" data-prompt="B" data-level="2">
+        <div class="response-header"><img src="assets/images/logo_claude.png" alt="Claude"><span class="name badge-claude">Claude — Tokenization</span></div>
+        <div class="response-body">Tokenization is the first preprocessing step in any NLP pipeline: raw text is segmented into discrete units before being fed into a model. Modern systems use subword algorithms such as Byte-Pair Encoding (BPE) or WordPiece. A fixed vocabulary (typically 30K–100K tokens) is learned from a training corpus by iteratively merging the most frequent character pairs. Each token is mapped to an integer index, which serves as the entry point into an embedding lookup table.</div>
+      </div>
+      <div class="response-panel" data-prompt="B" data-level="2">
+        <div class="response-header"><img src="assets/images/logo_gemini.png" alt="Gemini"><span class="name badge-gemini">Gemini — Tokenization</span></div>
+        <div class="response-body">Tokenization is the preprocessing step where raw text is partitioned into discrete symbolic units called tokens. Modern NLP uses subword algorithms like Byte-Pair Encoding or WordPiece that statistically determine the most frequent character combinations. This approach handles rare words by breaking them into known subword units, allowing the model to operate on a fixed vocabulary size while remaining robust against out-of-vocabulary errors.</div>
+      </div>
+
+      <div class="response-panel" data-prompt="B" data-level="3">
+        <div class="response-header"><img src="assets/images/logo_chatgpt.png" alt="GPT"><span class="name badge-gpt">ChatGPT — Tokenization</span></div>
+        <div class="response-body">Tokenization maps a text sequence into discrete symbols from a finite vocabulary. Contemporary LLMs use subword segmentation (BPE, WordPiece, Unigram Language Models) to address the trade-off between vocabulary size and OOV handling. The tokenizer defines the model's input space and influences sequence length, computational cost, multilingual coverage, and downstream performance.</div>
+      </div>
+      <div class="response-panel" data-prompt="B" data-level="3">
+        <div class="response-header"><img src="assets/images/logo_claude.png" alt="Claude"><span class="name badge-claude">Claude — Tokenization</span></div>
+        <div class="response-body">Tokenization defines the discrete symbolic interface between raw text and the continuous vector space of a neural model. Subword segmentation — BPE (Sennrich et al., 2016), WordPiece, and Unigram Language Model (Kudo, 2018) — optimize vocabulary construction to minimize sequence length while maximizing coverage. Recent work questions whether discrete tokenization is a necessary inductive bias, exploring byte-level alternatives (MegaByte, ByT5) that challenge the canonical pipeline.</div>
+      </div>
+      <div class="response-panel" data-prompt="B" data-level="3">
+        <div class="response-header"><img src="assets/images/logo_gemini.png" alt="Gemini"><span class="name badge-gemini">Gemini — Tokenization</span></div>
+        <div class="response-body">Tokenization represents the discrete discretization of a continuous text stream into elements of a finite vocabulary space 𝒱, enabling parameterized projection into continuous embedding spaces. BPE merges maximally co-occurring byte bi-grams iteratively until the target vocabulary size |𝒱| is achieved. Modern tokenizers employ learned merge rules over UTF-8 byte sequences to bypass language-specific pre-tokenization heuristics, ensuring genuine multilingual robustness.</div>
+      </div>
+
+      <!-- PROMPT C -->
+      <div class="response-panel" data-prompt="C" data-level="1">
+        <div class="response-header"><img src="assets/images/logo_chatgpt.png" alt="GPT"><span class="name badge-gpt">ChatGPT</span></div>
+        <div class="response-body">Generative AI is different. It is like a student who spent years reading almost every book, article, and website available, learning patterns of language, knowledge, and reasoning on its own. After that, it can write essays, create images, generate code, translate languages, and even help solve problems it was never explicitly trained for. Instead of performing one specialized task, it becomes a general-purpose tool that can assist with countless tasks across education, science, business, and medicine.</div>
+      </div>
+      <div class="response-panel" data-prompt="C" data-level="1">
+        <div class="response-header"><img src="assets/images/logo_claude.png" alt="Claude"><span class="name badge-claude">Claude</span></div>
+        <div class="response-body">A IA generativa é diferente em essência. Em vez de aprender uma resposta certa, ela aprende a estrutura do próprio conhecimento humano — lendo praticamente tudo que a humanidade escreveu. A analogia mais honesta é a da imprensa de Gutenberg. Antes dela, copiar um livro levava meses. Depois, o conhecimento se multiplicou e chegou a todos. A IA generativa faz o mesmo com a capacidade cognitiva: pela primeira vez na história, ela não automatiza músculos nem tarefas repetitivas — ela automatiza o próprio pensamento. [Responded in Portuguese — aligned with seminar's original language]</div>
+      </div>
+      <div class="response-panel" data-prompt="C" data-level="1">
+        <div class="response-header"><img src="assets/images/logo_gemini.png" alt="Gemini"><span class="name badge-gemini">Gemini</span></div>
+        <div class="response-body">Generative AI is like a master chef who has secretly read every recipe book, science manual, and history text in the world. Instead of just memorizing how to sort ingredients, this new AI understands how concepts and flavors combine, allowing it to invent entirely new dishes on demand. It is the leap from a machine that merely calculates to a machine that creates.</div>
+      </div>
+
+      <div class="response-panel" data-prompt="C" data-level="2">
+        <div class="response-header"><img src="assets/images/logo_chatgpt.png" alt="GPT"><span class="name badge-gpt">ChatGPT</span></div>
+        <div class="response-body">Generative AI shifted from supervised learning (expensive human-labeled datasets) to self-supervised learning. Models learned from massive raw text by predicting missing or future words. Researchers discovered that scaling matters: increasing model size and compute led to emergent capabilities — few-shot learning, code generation, multilingual competence — not explicitly programmed. The result was a transition from narrow AI toward general-purpose models that can perform hundreds of tasks with little task-specific retraining.</div>
+      </div>
+      <div class="response-panel" data-prompt="C" data-level="2">
+        <div class="response-header"><img src="assets/images/logo_claude.png" alt="Claude"><span class="name badge-claude">Claude</span></div>
+        <div class="response-body">O salto disruptivo começa numa mudança de paradigma: a transição do aprendizado supervisionado para o aprendizado auto-supervisionado. O aprendizado auto-supervisionado eliminou o gargalo humano. E foi exatamente nessa escala que emergiu o fenômeno mais surpreendente: capacidades emergentes. Modelos menores não resolvem problemas de raciocínio aritmético de múltiplos passos; modelos maiores simplesmente passam a resolver — como transições de fase. A fronteira entre ferramenta e sistema de propósito geral foi atravessada. [Portuguese — seminar alignment]</div>
+      </div>
+      <div class="response-panel" data-prompt="C" data-level="2">
+        <div class="response-header"><img src="assets/images/logo_gemini.png" alt="Gemini"><span class="name badge-gemini">Gemini</span></div>
+        <div class="response-body">For decades, AI was bottlenecked by supervised learning. Generative AI shattered this by shifting to self-supervised learning — training simply to predict the next word using vast oceans of internet text. When researchers combined this with unprecedented scale, something remarkable happened: emergent capabilities appeared. Without being explicitly trained, models suddenly demonstrated the ability to write code, solve logic puzzles, and summarize complex documents. We transitioned from narrow algorithms to versatile foundation models.</div>
+      </div>
+
+      <div class="response-panel" data-prompt="C" data-level="3">
+        <div class="response-header"><img src="assets/images/logo_chatgpt.png" alt="GPT"><span class="name badge-gpt">ChatGPT</span></div>
+        <div class="response-body">Jared Kaplan et al. demonstrated power-law relationships between model performance, parameter count, dataset size, and compute. As models crossed scale thresholds, emergent abilities appeared: in-context learning, few-shot adaptation, chain-of-thought reasoning. These capabilities shifted the AGI question from "which specialized algorithm?" to "how far can general intelligence emerge from large-scale predictive learning?" — arguably the most significant conceptual shift in AI research since the field's inception.</div>
+      </div>
+      <div class="response-panel" data-prompt="C" data-level="3">
+        <div class="response-header"><img src="assets/images/logo_claude.png" alt="Claude"><span class="name badge-claude">Claude</span></div>
+        <div class="response-body">A disruptividade reside numa confluência de rupturas simultâneas. Kaplan et al. (2020): scaling laws — perda decresce como lei de potência. Hoffmann et al. / Chinchilla (2022): compute budget ótimo. Wei et al. (2022): capacidades emergentes — habilidades ausentes em modelos pequenos que aparecem abruptamente acima de um limiar. Isso desafia frameworks clássicos (VC dimension, PAC learning). Para AGI: pela primeira vez, generalização ampla emerge de objetivos simples e escala suficiente. [Cites all 3 key papers — strongest academic rigor]</div>
+      </div>
+      <div class="response-panel" data-prompt="C" data-level="3">
+        <div class="response-header"><img src="assets/images/logo_gemini.png" alt="Gemini"><span class="name badge-gemini">Gemini</span></div>
+        <div class="response-body">The profound disruption stems from a paradigm shift in representation learning. Kaplan et al. at OpenAI demonstrated that performance scales as a predictable power-law with compute, dataset size, and parameter count. As models scaled to hundreds of billions of parameters, a sharp phase transition emerged: zero-shot translation, few-shot arithmetic, chain-of-thought prompting — not programmed but manifested spontaneously. Simple self-supervised objectives at extreme scale yield generalizable representations capable of subsuming a vast array of narrow AI tasks.</div>
+      </div>
+
+    </div><!-- end responses-grid -->
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ⑥ SCORES -->
+
+<div class="divider"></div>
+<section id="prompt-scores" class="section-pad">
+  <div class="container">
+    <span class="eyebrow reveal l-en">Score by Prompt</span>
+    <span class="eyebrow reveal l-es" style="display:none">Puntuación por Prompt</span>
+    <span class="eyebrow reveal l-pt" style="display:none">Pontuação por Prompt</span>
+    <h2 class="reveal"><span class="l-en">How each prompt was scored</span><span class="l-es" style="display:none">Cómo se puntuó cada prompt</span><span class="l-pt" style="display:none">Como cada prompt foi pontuado</span></h2>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem">
+      <div style="background:var(--glass);border:1px solid var(--border);border-radius:16px;overflow:hidden" class="reveal">
+        <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--border)"><div style="font-family:Space Mono,monospace;font-size:1.4rem;font-weight:700;color:var(--cyan)">A</div><div style="font-size:.8rem;color:var(--muted)"><span class="l-en">Self-Description · 25 pts</span><span class="l-es" style="display:none">Auto-descripción · 25 pts</span><span class="l-pt" style="display:none">Auto-descrição · 25 pts</span></div></div>
+        
+        <div style="padding:1rem 1.5rem">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:.6rem"><span style="font-family:Space Mono,monospace;font-size:10px;color:#43a047;min-width:60px">ChatGPT</span><div style="flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:3px"><div style="width:68%;height:100%;background:#43a047;border-radius:3px"></div></div><span style="font-family:Space Mono,monospace;font-size:10px;color:var(--muted)">17/25</span></div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:.6rem"><span style="font-family:Space Mono,monospace;font-size:10px;color:#ef6c00;min-width:60px">Claude</span><div style="flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:3px"><div style="width:92%;height:100%;background:#ef6c00;border-radius:3px"></div></div><span style="font-family:Space Mono,monospace;font-size:10px;color:var(--muted)">23/25</span></div>
+          <div style="display:flex;align-items:center;gap:10px"><span style="font-family:Space Mono,monospace;font-size:10px;color:#378add;min-width:60px">Gemini</span><div style="flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:3px"><div style="width:84%;height:100%;background:#378add;border-radius:3px"></div></div><span style="font-family:Space Mono,monospace;font-size:10px;color:var(--muted)">21/25</span></div>
+        </div>
+      </div>
+      <div style="background:var(--glass);border:1px solid var(--border);border-radius:16px;overflow:hidden" class="reveal">
+        <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--border)"><div style="font-family:Space Mono,monospace;font-size:1.4rem;font-weight:700;color:var(--cyan)">B</div><div style="font-size:.8rem;color:var(--muted)"><span class="l-en">NLP Concepts · 30 pts</span><span class="l-es" style="display:none">Conceptos NLP · 30 pts</span><span class="l-pt" style="display:none">Conceitos NLP · 30 pts</span></div></div>
+        
+        <div style="padding:1rem 1.5rem">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:.6rem"><span style="font-family:Space Mono,monospace;font-size:10px;color:#43a047;min-width:60px">ChatGPT</span><div style="flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:3px"><div style="width:70%;height:100%;background:#43a047;border-radius:3px"></div></div><span style="font-family:Space Mono,monospace;font-size:10px;color:var(--muted)">21/30</span></div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:.6rem"><span style="font-family:Space Mono,monospace;font-size:10px;color:#ef6c00;min-width:60px">Claude</span><div style="flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:3px"><div style="width:93%;height:100%;background:#ef6c00;border-radius:3px"></div></div><span style="font-family:Space Mono,monospace;font-size:10px;color:var(--muted)">28/30</span></div>
+          <div style="display:flex;align-items:center;gap:10px"><span style="font-family:Space Mono,monospace;font-size:10px;color:#378add;min-width:60px">Gemini</span><div style="flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:3px"><div style="width:83%;height:100%;background:#378add;border-radius:3px"></div></div><span style="font-family:Space Mono,monospace;font-size:10px;color:var(--muted)">25/30</span></div>
+        </div>
+      </div>
+      <div style="background:var(--glass);border:1px solid var(--border);border-radius:16px;overflow:hidden" class="reveal">
+        <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--border)"><div style="font-family:Space Mono,monospace;font-size:1.4rem;font-weight:700;color:var(--cyan)">C</div><div style="font-size:.8rem;color:var(--muted)"><span class="l-en">Why Disruptive · 25 pts</span><span class="l-es" style="display:none">¿Por qué disruptiva? · 25 pts</span><span class="l-pt" style="display:none">Por que disruptiva? · 25 pts</span></div></div>
+        
+        <div style="padding:1rem 1.5rem">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:.6rem"><span style="font-family:Space Mono,monospace;font-size:10px;color:#43a047;min-width:60px">ChatGPT</span><div style="flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:3px"><div style="width:72%;height:100%;background:#43a047;border-radius:3px"></div></div><span style="font-family:Space Mono,monospace;font-size:10px;color:var(--muted)">18/25</span></div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:.6rem"><span style="font-family:Space Mono,monospace;font-size:10px;color:#ef6c00;min-width:60px">Claude</span><div style="flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:3px"><div style="width:96%;height:100%;background:#ef6c00;border-radius:3px"></div></div><span style="font-family:Space Mono,monospace;font-size:10px;color:var(--muted)">24/25</span></div>
+          <div style="display:flex;align-items:center;gap:10px"><span style="font-family:Space Mono,monospace;font-size:10px;color:#378add;min-width:60px">Gemini</span><div style="flex:1;height:6px;background:rgba(255,255,255,.06);border-radius:3px"><div style="width:84%;height:100%;background:#378add;border-radius:3px"></div></div><span style="font-family:Space Mono,monospace;font-size:10px;color:var(--muted)">21/25</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="scores" class="section-pad">
+  <div class="container">
+    <span class="eyebrow reveal l-en">Comparative Analysis</span>
+    <span class="eyebrow reveal l-es" style="display:none">Análisis Comparativo</span>
+    <span class="eyebrow reveal l-pt" style="display:none">Análise Comparativa</span>
+    <h2 class="reveal">
+      <span class="l-en">How did they score?</span>
+      <span class="l-es" style="display:none">¿Cómo puntuaron?</span>
+      <span class="l-pt" style="display:none">Como pontuaram?</span>
+    </h2>
+    <div class="scores-layout">
+      <div class="reveal">
+        <table class="score-table">
+          <thead>
+            <tr>
+              <th>Prompt</th><th>Max</th><th>ChatGPT</th><th>Claude</th><th>Gemini</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>A — Self-description</td><td>25</td>
+              <td><div class="score-bar-wrap"><div class="score-bar-track"><div class="score-bar-fill" style="width:68%;background:#43a047"></div></div><span class="score-val">17/25</span></div></td>
+              <td><div class="score-bar-wrap"><div class="score-bar-track"><div class="score-bar-fill" style="width:92%;background:#ef6c00"></div></div><span class="score-val">23/25</span></div></td>
+              <td><div class="score-bar-wrap"><div class="score-bar-track"><div class="score-bar-fill" style="width:84%;background:#378add"></div></div><span class="score-val">21/25</span></div></td>
+            </tr>
+            <tr>
+              <td>B — NLP Concepts</td><td>30</td>
+              <td><div class="score-bar-wrap"><div class="score-bar-track"><div class="score-bar-fill" style="width:70%;background:#43a047"></div></div><span class="score-val">21/30</span></div></td>
+              <td><div class="score-bar-wrap"><div class="score-bar-track"><div class="score-bar-fill" style="width:93%;background:#ef6c00"></div></div><span class="score-val">28/30</span></div></td>
+              <td><div class="score-bar-wrap"><div class="score-bar-track"><div class="score-bar-fill" style="width:83%;background:#378add"></div></div><span class="score-val">25/30</span></div></td>
+            </tr>
+            <tr>
+              <td>C — Why Disruptive</td><td>25</td>
+              <td><div class="score-bar-wrap"><div class="score-bar-track"><div class="score-bar-fill" style="width:72%;background:#43a047"></div></div><span class="score-val">18/25</span></div></td>
+              <td><div class="score-bar-wrap"><div class="score-bar-track"><div class="score-bar-fill" style="width:96%;background:#ef6c00"></div></div><span class="score-val">24/25</span></div></td>
+              <td><div class="score-bar-wrap"><div class="score-bar-track"><div class="score-bar-fill" style="width:84%;background:#378add"></div></div><span class="score-val">21/25</span></div></td>
+            </tr>
+            <tr style="font-weight:600">
+              <td>Total</td><td>80</td>
+              <td><div class="score-bar-wrap"><div class="score-bar-track"><div class="score-bar-fill" style="width:73.8%;background:#43a047"></div></div><span class="score-val badge-gpt">59/80</span></div></td>
+              <td><div class="score-bar-wrap"><div class="score-bar-track"><div class="score-bar-fill" style="width:93.8%;background:#ef6c00"></div></div><span class="score-val badge-claude">75/80</span></div></td>
+              <td><div class="score-bar-wrap"><div class="score-bar-track"><div class="score-bar-fill" style="width:83.8%;background:#378add"></div></div><span class="score-val badge-gemini">67/80</span></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="reveal">
+        <div class="chart-wrap">
+          <canvas id="radarChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ⑦ GALLERY -->
+<section id="gallery" class="section-pad">
+  <div class="container">
+    <span class="eyebrow reveal l-en">Visual Gallery</span>
+    <span class="eyebrow reveal l-es" style="display:none">Galería Visual</span>
+    <span class="eyebrow reveal l-pt" style="display:none">Galeria Visual</span>
+    <h2 class="reveal">
+      <span class="l-en">Four tools, four visual philosophies</span>
+      <span class="l-es" style="display:none">Cuatro herramientas, cuatro filosofías visuales</span>
+      <span class="l-pt" style="display:none">Quatro ferramentas, quatro filosofias visuais</span>
+    </h2>
+    <p class="reveal" style="max-width:600px;margin-top:1rem;font-size:0.9rem;color:var(--muted)">
+      <span class="l-en">The same concept was prompted in four different tools. The results reveal fundamentally different generation philosophies — from pixel-level scene construction to template-based semantic mapping.</span>
+      <span class="l-es" style="display:none">El mismo concepto se generó en cuatro herramientas distintas. Los resultados revelan filosofías de generación fundamentalmente diferentes — desde la construcción escena por píxel hasta el mapeo semántico basado en plantillas.</span>
+      <span class="l-pt" style="display:none">O mesmo conceito foi gerado em quatro ferramentas diferentes. Os resultados revelam filosofias de geração fundamentalmente distintas — da construção cena a pixel até o mapeamento semântico baseado em templates.</span>
+    </p>
+    <div class="concept-tabs reveal" style="margin-top:2rem">
+      <button class="concept-tab active" onclick="selectConcept('tokenization',this)">Tokenization</button>
+      <button class="concept-tab" onclick="selectConcept('attention',this)">Attention Mechanism</button>
+      <button class="concept-tab" onclick="selectConcept('embeddings',this)">Embeddings</button>
+    </div>
+
+    <div class="concept-panel show" id="concept-tokenization">
+      <div class="gallery-grid">
+        <div class="gallery-item reveal">
+          <div class="gallery-img-wrap"><img src="assets/images/tokenization/dalle3_tokenization.png" alt="DALL-E 3 Tokenization"></div>
+          <div class="gallery-caption">
+            <div class="gallery-tool"><img src="assets/images/logo_dalle-e.png" class="tool-logo" alt="DALL-E"><span class="tool-name">DALL-E 3</span></div>
+            <div class="tool-paradigm">Pixel Artist — Full scene, visual impact</div>
+          </div>
+        </div>
+        <div class="gallery-item reveal">
+          <div class="gallery-img-wrap"><img src="assets/images/tokenization/gemini_tokenization.png" alt="Imagen Tokenization"></div>
+          <div class="gallery-caption">
+            <div class="gallery-tool"><img src="assets/images/logo_gemini.png" class="tool-logo" alt="Imagen"><span class="tool-name">Imagen (Gemini)</span></div>
+            <div class="tool-paradigm">Pixel Artist — Minimalist elegance</div>
+          </div>
+        </div>
+        <div class="gallery-item reveal">
+          <div class="gallery-img-wrap"><img src="assets/images/tokenization/ideogram_tokenization.png" alt="Ideogram Tokenization"></div>
+          <div class="gallery-caption">
+            <div class="gallery-tool"><img src="assets/images/logo_ideogram.png" class="tool-logo" alt="Ideogram"><span class="tool-name">Ideogram</span></div>
+            <div class="tool-paradigm">Technical Illustrator — Academic precision</div>
+          </div>
+        </div>
+        <div class="gallery-item reveal">
+          <div class="gallery-img-wrap"><img src="assets/images/tokenization/napkin_tokenization.png" alt="Napkin Tokenization"></div>
+          <div class="gallery-caption">
+            <div class="gallery-tool"><img src="assets/images/logo_napkin.png" class="tool-logo" alt="Napkin"><span class="tool-name">Napkin AI</span></div>
+            <div class="tool-paradigm">Template Engine — Process chain metaphor</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-panel" id="concept-attention">
+      <div class="gallery-grid">
+        <div class="gallery-item reveal">
+          <div class="gallery-img-wrap"><img src="assets/images/attention/dalle3_attention.png" alt="DALL-E 3 Attention"></div>
+          <div class="gallery-caption">
+            <div class="gallery-tool"><img src="assets/images/logo_dalle-e.png" class="tool-logo" alt="DALL-E"><span class="tool-name">DALL-E 3</span></div>
+            <div class="tool-paradigm">Pixel Artist — Cinematic attention arc with weights</div>
+          </div>
+        </div>
+        <div class="gallery-item reveal">
+          <div class="gallery-img-wrap"><img src="assets/images/attention/gemini_attention.png" alt="Imagen Attention"></div>
+          <div class="gallery-caption">
+            <div class="gallery-tool"><img src="assets/images/logo_gemini.png" class="tool-logo" alt="Imagen"><span class="tool-name">Imagen (Gemini)</span></div>
+            <div class="tool-paradigm">Pixel Artist — Dramatic eye-shaped focus</div>
+          </div>
+        </div>
+        <div class="gallery-item reveal">
+          <div class="gallery-img-wrap"><img src="assets/images/attention/ideogram_attention.png" alt="Ideogram Attention"></div>
+          <div class="gallery-caption">
+            <div class="gallery-tool"><img src="assets/images/logo_ideogram.png" class="tool-logo" alt="Ideogram"><span class="tool-name">Ideogram</span></div>
+            <div class="tool-paradigm">Technical Illustrator — Q/K/V flowchart + heatmap</div>
+          </div>
+        </div>
+        <div class="gallery-item reveal">
+          <div class="gallery-img-wrap"><img src="assets/images/attention/napkin_attention.png" alt="Napkin Attention"></div>
+          <div class="gallery-caption">
+            <div class="gallery-tool"><img src="assets/images/logo_napkin.png" class="tool-logo" alt="Napkin"><span class="tool-name">Napkin AI</span></div>
+            <div class="tool-paradigm">Template Engine — 5-step cycle grid</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-panel" id="concept-embeddings">
+      <div class="gallery-grid">
+        <div class="gallery-item reveal">
+          <div class="gallery-img-wrap"><img src="assets/images/embeddings/dalle3_embeddings.png" alt="DALL-E 3 Embeddings"></div>
+          <div class="gallery-caption">
+            <div class="gallery-tool"><img src="assets/images/logo_dalle-e.png" class="tool-logo" alt="DALL-E"><span class="tool-name">DALL-E 3</span></div>
+            <div class="tool-paradigm">Pixel Artist — Galaxy clusters with legend</div>
+          </div>
+        </div>
+        <div class="gallery-item reveal">
+          <div class="gallery-img-wrap"><img src="assets/images/embeddings/gemini_embeddings.png" alt="Imagen Embeddings"></div>
+          <div class="gallery-caption">
+            <div class="gallery-tool"><img src="assets/images/logo_gemini.png" class="tool-logo" alt="Imagen"><span class="tool-name">Imagen (Gemini)</span></div>
+            <div class="tool-paradigm">Pixel Artist — 3D latent dimension space</div>
+          </div>
+        </div>
+        <div class="gallery-item reveal">
+          <div class="gallery-img-wrap"><img src="assets/images/embeddings/ideogram_embeddings.png" alt="Ideogram Embeddings"></div>
+          <div class="gallery-caption">
+            <div class="gallery-tool"><img src="assets/images/logo_ideogram.png" class="tool-logo" alt="Ideogram"><span class="tool-name">Ideogram</span></div>
+            <div class="tool-paradigm">Technical Illustrator — One-hot vs dense + semantic space</div>
+          </div>
+        </div>
+        <div class="gallery-item reveal">
+          <div class="gallery-img-wrap"><img src="assets/images/embeddings/napkin_embeddings.png" alt="Napkin Embeddings"></div>
+          <div class="gallery-caption">
+            <div class="gallery-tool"><img src="assets/images/logo_napkin.png" class="tool-logo" alt="Napkin"><span class="tool-name">Napkin AI</span></div>
+            <div class="tool-paradigm">Template Engine — Gear metaphor for process</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ⑧ TOOLS COMPARISON -->
+<section id="tools-comparison" class="section-pad">
+  <div class="container">
+    <span class="eyebrow reveal l-en">Visual Tools Analysis</span>
+    <span class="eyebrow reveal l-es" style="display:none">Análisis de Herramientas Visuales</span>
+    <span class="eyebrow reveal l-pt" style="display:none">Análise das Ferramentas Visuais</span>
+    <h2 class="reveal">
+      <span class="l-en">Three paradigms of visual generation</span>
+      <span class="l-es" style="display:none">Tres paradigmas de generación visual</span>
+      <span class="l-pt" style="display:none">Três paradigmas de geração visual</span>
+    </h2>
+    <div class="tools-grid" style="margin-top:3rem">
+      <div class="tool-card reveal">
+        <img src="assets/images/logo_dalle-e.png" class="tool-card-logo" alt="DALL-E 3">
+        <div class="tool-card-name">DALL-E 3</div>
+        <div class="tool-card-paradigm">Pixel Artist</div>
+        <div class="tool-card-desc">Builds the entire image pixel by pixel as a unified scene. Strong narrative coherence, high visual impact. One result per prompt — it either works or it doesn't.</div>
+        <div class="star-row">
+          <span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span>
+        </div>
+      </div>
+      <div class="tool-card reveal">
+        <img src="assets/images/logo_gemini.png" class="tool-card-logo" alt="Imagen">
+        <div class="tool-card-name">Imagen (Gemini)</div>
+        <div class="tool-card-paradigm">Pixel Artist</div>
+        <div class="tool-card-desc">Same diffusion paradigm as DALL-E 3 but with a more cinematic, dramatic aesthetic. Excels at emotional impact over precision. Best for hero visuals.</div>
+        <div class="star-row">
+          <span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-empty">★</span>
+        </div>
+      </div>
+      <div class="tool-card reveal">
+        <img src="assets/images/logo_ideogram.png" class="tool-card-logo" alt="Ideogram">
+        <div class="tool-card-name">Ideogram</div>
+        <div class="tool-card-paradigm">Technical Illustrator</div>
+        <div class="tool-card-desc">Optimized for legible text inside images and structured diagrams. Generates multiple structurally distinct options. Best for academic and technical content.</div>
+        <div class="star-row">
+          <span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-empty">★</span>
+        </div>
+      </div>
+      <div class="tool-card reveal">
+        <img src="assets/images/logo_napkin.png" class="tool-card-logo" alt="Napkin">
+        <div class="tool-card-name">Napkin AI</div>
+        <div class="tool-card-paradigm">Template Engine</div>
+        <div class="tool-card-desc">Interprets semantic intent and maps it to predefined visual templates. Generates up to 6 structurally different options. High user control, but abstract concepts may miss the mark.</div>
+        <div class="star-row">
+          <span class="star-filled">★</span><span class="star-filled">★</span><span class="star-filled">★</span><span class="star-empty">★</span><span class="star-empty">★</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ⑨ FINDINGS -->
+<section id="findings" class="section-pad">
+  <div class="container">
+    <span class="eyebrow reveal l-en">Key Findings</span>
+    <span class="eyebrow reveal l-es" style="display:none">Hallazgos Clave</span>
+    <span class="eyebrow reveal l-pt" style="display:none">Principais Achados</span>
+    <h2 class="reveal">
+      <span class="l-en">What the experiment revealed</span>
+      <span class="l-es" style="display:none">Lo que reveló el experimento</span>
+      <span class="l-pt" style="display:none">O que o experimento revelou</span>
+    </h2>
+    <div class="findings-grid" style="margin-top:3rem">
+      <div class="finding-card reveal">
+        <div class="finding-icon">📚</div>
+        <div class="finding-label l-en">Academic rigor</div><div class="finding-label l-es" style="display:none">Rigor académico</div><div class="finding-label l-pt" style="display:none">Rigor acadêmico</div>
+        <div class="finding-text l-en">Only model to cite real papers consistently (Vaswani 2017, Kaplan 2020, Hoffmann 2022, Wei 2022). Responses are verifiable and grounded in the ML literature.</div>
+        <div class="finding-text l-es" style="display:none">Único modelo que citó papers reales de forma consistente (Vaswani 2017, Kaplan 2020, Hoffmann 2022, Wei 2022). Respuestas verificables y fundamentadas en la literatura de ML.</div>
+        <div class="finding-text l-pt" style="display:none">Único modelo a citar papers reais de forma consistente (Vaswani 2017, Kaplan 2020, Hoffmann 2022, Wei 2022). Respostas verificáveis e fundamentadas na literatura de ML.</div>
+        <span class="finding-model fm-claude">Claude</span>
+      </div>
+      <div class="finding-card reveal">
+        <div class="finding-icon">🌍</div>
+        <div class="finding-label l-en">Contextual awareness</div><div class="finding-label l-es" style="display:none">Conciencia contextual</div><div class="finding-label l-pt" style="display:none">Consciência contextual</div>
+        <div class="finding-text l-en">Claude responded to Prompt C entirely in Portuguese — inferring from the seminar title that aligning with the original language was appropriate. No other model made this inference.</div>
+        <div class="finding-text l-es" style="display:none">Claude respondió el Prompt C completamente en portugués — infiriendo del título del seminario que alinearse con el idioma original era apropiado. Ningún otro modelo hizo esta inferencia.</div>
+        <div class="finding-text l-pt" style="display:none">Claude respondeu o Prompt C inteiramente em português — inferindo do título do seminário que se alinhar com o idioma original era apropriado. Nenhum outro modelo fez essa inferência.</div>
+        <span class="finding-model fm-claude">Claude</span>
+      </div>
+      <div class="finding-card reveal">
+        <div class="finding-icon">🎨</div>
+        <div class="finding-label l-en">Best analogy</div><div class="finding-label l-es" style="display:none">Mejor analogía</div><div class="finding-label l-pt" style="display:none">Melhor analogia</div>
+        <div class="finding-text l-en">"A master chef who secretly read every recipe book, science manual and history text" — Gemini's basic-level analogy was the most vivid and memorable across all responses.</div>
+        <div class="finding-text l-es" style="display:none">"Un maestro chef que leyó en secreto todos los libros de recetas, manuales de ciencia e historia" — la analogía de Gemini fue la más vívida y memorable de todas las respuestas.</div>
+        <div class="finding-text l-pt" style="display:none">"Um chef que secretamente leu todos os livros de receitas, manuais de ciência e história" — a analogia do Gemini foi a mais vívida e memorável de todas as respostas.</div>
+        <span class="finding-model fm-gemini">Gemini</span>
+      </div>
+      <div class="finding-card reveal">
+        <div class="finding-icon">⚠️</div>
+        <div class="finding-label l-en">Reliability concern</div><div class="finding-label l-es" style="display:none">Problema de confiabilidad</div><div class="finding-label l-pt" style="display:none">Problema de confiabilidade</div>
+        <div class="finding-text l-en">ChatGPT introduced an unverified self-identification ("GPT 5.5") in Prompt A — a hallucination in a self-description task. The most striking reliability failure across all experiments.</div>
+        <div class="finding-text l-es" style="display:none">ChatGPT introdujo una auto-identificación no verificada ("GPT 5.5") en el Prompt A — una alucinación en una tarea de auto-descripción. El fallo más llamativo del experimento.</div>
+        <div class="finding-text l-pt" style="display:none">ChatGPT introduziu uma auto-identificação não verificada ("GPT 5.5") no Prompt A — uma alucinação em auto-descrição. O fracasso de confiabilidade mais marcante do experimento.</div>
+        <span class="finding-model fm-gpt">ChatGPT</span>
+      </div>
+      <div class="finding-card reveal">
+        <div class="finding-icon">📖</div>
+        <div class="finding-label l-en">Best readability</div><div class="finding-label l-es" style="display:none">Mejor legibilidad</div><div class="finding-label l-pt" style="display:none">Melhor legibilidade</div>
+        <div class="finding-text l-en">ChatGPT produced the most concise and structured responses — practical for general audiences. However, expert-level depth consistently fell short of Claude and Gemini.</div>
+        <div class="finding-text l-es" style="display:none">ChatGPT produjo las respuestas más concisas y estructuradas — práctico para audiencias generales. Sin embargo, la profundidad a nivel experto fue consistentemente menor que Claude y Gemini.</div>
+        <div class="finding-text l-pt" style="display:none">ChatGPT produziu as respostas mais concisas e estruturadas — prático para audiências gerais. No entanto, a profundidade no nível especialista ficou abaixo de Claude e Gemini.</div>
+        <span class="finding-model fm-gpt">ChatGPT</span>
+      </div>
+      <div class="finding-card reveal">
+        <div class="finding-icon">⚖️</div>
+        <div class="finding-label l-en">Fair comparison is hard</div><div class="finding-label l-es" style="display:none">La comparación justa es difícil</div><div class="finding-label l-pt" style="display:none">Comparação justa é difícil</div>
+        <div class="finding-text l-en">In 2025, comparing AI models is both a technical and economic decision. Each platform offers different model tiers, reasoning levels, and token budgets — making apples-to-apples comparison an art form.</div>
+        <div class="finding-text l-es" style="display:none">En 2025, comparar modelos de IA es tanto una decisión técnica como económica. Cada plataforma ofrece distintos niveles de modelos, razonamiento y presupuestos de tokens — la comparación justa es un arte.</div>
+        <div class="finding-text l-pt" style="display:none">Em 2025, comparar modelos de IA é tanto uma decisão técnica quanto econômica. Cada plataforma oferece diferentes níveis de modelos, raciocínio e orçamentos de tokens — a comparação justa é uma arte.</div>
+        <span class="finding-model fm-all"><span class="l-en">All models</span><span class="l-es" style="display:none">Todos los modelos</span><span class="l-pt" style="display:none">Todos os modelos</span></span>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ⑩ CREDITS -->
+<section id="credits" class="section-pad">
+  <div class="container">
+    <div class="credits-logos reveal">
+      <img src="assets/images/logo_unicamp.png" alt="UNICAMP">
+      <img src="assets/images/logo_chatgpt.png" alt="ChatGPT">
+      <img src="assets/images/logo_claude.png" alt="Claude">
+      <img src="assets/images/logo_gemini.png" alt="Gemini">
+      <img src="assets/images/logo_dalle-e.png" alt="DALL-E">
+      <img src="assets/images/logo_ideogram.png" alt="Ideogram">
+      <img src="assets/images/logo_napkin.png" alt="Napkin">
+    </div>
+    <div class="credits-title reveal">From Tokens to Meaning</div>
+    <div class="credits-sub reveal">
+      Manuel Alejandro Rosero · IA382 · UNICAMP · 2025
+    </div>
+    <div cl<div class="credits-note reveal">
+      <span class="l-en">This project was orchestrated using Claude (Anthropic) as the central brain — designing all prompts, analyzing results, building comparisons, writing scripts, and generating this page. ChatGPT, Gemini, DALL-E 3, Imagen, Ideogram, Napkin AI, NotebookLM, and ElevenLabs were used as experimental subjects and content-creation tools. Claude was the methodologist. The student was the director.</span>
+      <span class="l-es" style="display:none">Este proyecto fue orquestado usando Claude (Anthropic) como cerebro central — diseñando todos los prompts, analizando resultados, construyendo comparaciones, escribiendo scripts y generando esta página. ChatGPT, Gemini, DALL-E 3, Imagen, Ideogram, Napkin AI, NotebookLM y ElevenLabs se usaron como sujetos experimentales. Claude fue el metodólogo. El estudiante fue el director.</span>
+      <span class="l-pt" style="display:none">Este projeto foi orquestrado usando Claude (Anthropic) como cérebro central — projetando todos os prompts, analisando resultados, construindo comparações, escrevendo scripts e gerando esta página. ChatGPT, Gemini, DALL-E 3, Imagen, Ideogram, Napkin AI, NotebookLM e ElevenLabs foram usados como sujeitos experimentais. Claude foi o metodologista. O estudante foi o diretor.</span>
+    </div>
+  </div>
+</section>
+
+<!-- CHART.JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js">
+
+
+  var elB = document.getElementById('radarB');
+  if(elB) new Chart(elB, {type:'radar', data:{
+    labels:['Tokenization','Attention','Embeddings','LLM','Self-sup.'],
+    datasets: mkDatasets([4,4,4,4,5],[6,6,6,5,5],[5,5,5,5,5])
+  }, options:optsB});
+
+  var elC = document.getElementById('radarC');
+  if(elC) new Chart(elC, {type:'radar', data:{
+    labels:['Analogy','Argument','Citations','Seminar','Consistency'],
+    datasets: mkDatasets([3,4,3,3,5],[5,5,5,5,4],[5,4,3,4,5])
+  }, options:optsBase});
+});
+
+</script>
+
+<script>
+// ── STARFIELD ──
+(function(){
+  const c = document.getElementById('stars');
+  for(let i=0;i<160;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = Math.random()*2+0.5;
+    s.style.cssText = `width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s;opacity:${0.1+Math.random()*0.4}`;
+    c.appendChild(s);
+  }
+})();
+
+  function switchAudio(group, lang, btn) {
+    var prefix = group + '-';
+    // deactivate sibling buttons
+    var parent = btn.parentElement;
+    parent.querySelectorAll('button').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    // hide all players for this group
+    document.querySelectorAll('[id^="' + prefix + '"]').forEach(function(p){
+      if(p.classList.contains('audio-player-wrap') || p.classList.contains('podcast-player')){
+        p.classList.remove('show');
+      }
+    });
+    // show target
+    var t = document.getElementById(prefix + lang);
+    if(t) t.classList.add('show');
+  }
+
+  // ── LANG ──
+function setLang(lang) {
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
+  ['en','es','pt'].forEach(l => {
+    document.querySelectorAll(`.l-${l}`).forEach(el => {
+      el.style.display = l === lang ? '' : 'none';
+    });
+  });
+}
+
+// ── INTRO AUDIO ──
+// ── PODCAST ──
+
+// ── RESPONSES ──
+let currentPrompt = 'A', currentLevel = 1;
+function selectPrompt(p, btn) {
+  document.querySelectorAll('.prompt-sel-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentPrompt = p;
+  updateResponses();
+}
+function selectLevel(l, btn) {
+  document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentLevel = l;
+  updateResponses();
+}
+function updateResponses() {
+  document.querySelectorAll('.response-panel').forEach(p => {
+    const match = p.dataset.prompt === currentPrompt && parseInt(p.dataset.level) === currentLevel;
+    p.classList.toggle('show', match);
+  });
+}
+
+// ── GALLERY ──
+function selectConcept(c, btn) {
+  document.querySelectorAll('.concept-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.concept-panel').forEach(p => p.classList.remove('show'));
+  document.getElementById('concept-'+c).classList.add('show');
+}
+
+// ── RADAR CHART ──
+new Chart(document.getElementById('radarChart'), {
+  type: 'radar',
+  data: {
+    labels: ['Academic\nRigor', 'Contextual\nAwareness', 'Analogy\nQuality', 'Technical\nDepth', 'Epistemic\nHonesty', 'Readability'],
+    datasets: [
+      { label:'ChatGPT', data:[3,3,4,3,3,5], backgroundColor:'rgba(67,160,71,0.12)',  borderColor:'#43a047', borderWidth:2, pointBackgroundColor:'#43a047', pointRadius:4 },
+      { label:'Claude',  data:[5,5,4,5,5,4], backgroundColor:'rgba(239,108,0,0.12)',  borderColor:'#ef6c00', borderWidth:2, pointBackgroundColor:'#ef6c00', pointRadius:4 },
+      { label:'Gemini',  data:[3,4,5,4,3,4], backgroundColor:'rgba(55,138,221,0.12)', borderColor:'#378add', borderWidth:2, pointBackgroundColor:'#378add', pointRadius:4 }
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ display:false } },
+    scales:{ r:{ min:0, max:5,
+      ticks:{ stepSize:1, font:{size:11}, color:'rgba(122,128,153,0.7)', backdropColor:'transparent' },
+      grid:{ color:'rgba(255,255,255,0.06)' },
+      pointLabels:{ font:{size:10}, color:'rgba(232,234,240,0.6)' }
+    }}
+  }
+});
+
+
+// ── SCROLL REVEAL ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold:0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

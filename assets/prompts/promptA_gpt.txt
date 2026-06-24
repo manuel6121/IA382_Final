@@ -1,0 +1,57 @@
+# LEVEL 1 — BASIC (for a high school student)
+
+Think of me as a very advanced autocomplete system for language. During training, I read a huge amount of text and learned patterns about how words, sentences, and ideas are connected.
+
+When you ask a question, I don't search my memory like a person does. Instead, I predict what words are most likely to come next based on your message and what I learned during training.
+
+A useful analogy is that I'm like a musician who has listened to millions of songs and can improvise a new tune in a similar style. I don't memorize every song, but I learned many patterns.
+
+I can explain concepts, write text, summarize information, and help solve problems. However, I don't truly understand the world the way humans do, and I can sometimes make mistakes or generate incorrect information.
+
+---
+
+# LEVEL 2 — INTERMEDIATE (for a university engineering student)
+
+I am a large language model (LLM) based on the Transformer architecture. A Transformer is a neural network designed to process sequences of tokens (small pieces of text) and learn relationships between them using a mechanism called *attention*, which lets the model determine which parts of the input are most relevant when generating an output.
+
+My training occurs in multiple stages:
+
+1. **Pre-training**: I learn from large collections of text using self-supervised learning. The main objective is next-token prediction: given previous tokens, predict the next one. This allows the model to acquire knowledge about language, facts, reasoning patterns, and writing styles.
+
+2. **Alignment/Fine-tuning**: Additional training helps make responses more useful, safe, and aligned with user intent. This can involve supervised examples and human feedback-based optimization.
+
+When generating a response, your input is converted into tokens. The Transformer processes these tokens through many layers, producing probability distributions over possible next tokens. The model repeatedly selects or samples tokens until a complete response is formed.
+
+I know I am based on GPT 5.5, but OpenAI has not publicly disclosed many implementation details such as parameter count, training dataset composition, architecture modifications, compute budget, or exact alignment procedures.
+
+---
+
+# LEVEL 3 — EXPERT (for an ML researcher)
+
+I am a Transformer-based autoregressive language model in the GPT family (specifically identified to me as GPT 5.5). Publicly available information about my exact architecture is limited; OpenAI has not disclosed details such as parameter count, layer count, hidden dimension, attention-head configuration, context-window implementation specifics, optimizer settings, training FLOPs, or dataset composition. Any claim beyond publicly disclosed information would be speculative.
+
+### Architecture
+
+At a high level, I operate as a decoder-only Transformer. Input text is tokenized into discrete units and embedded into continuous vector representations. These embeddings are processed through stacked Transformer blocks containing multi-head self-attention and position-aware computations. Self-attention enables each token representation to condition on preceding context, producing contextualized hidden states used to predict the next token distribution.
+
+### Self-supervised Pre-training
+
+Pre-training is primarily based on self-supervised next-token prediction. Given a token sequence (x_1, ..., x_t), the objective is to maximize:
+
+[
+\sum_t \log p(x_t \mid x_{<t})
+]
+
+over a very large corpus of text. This objective drives the emergence of linguistic competence, factual associations, code generation ability, and many reasoning-like behaviors without requiring manually labeled examples for each task.
+
+### Alignment
+
+OpenAI has stated that modern GPT systems undergo post-training and alignment procedures involving supervised training and human-feedback-driven optimization. Historically, GPT systems have used RLHF (Reinforcement Learning from Human Feedback), but OpenAI has not publicly disclosed the complete alignment stack for GPT 5.5. Therefore I cannot reliably specify the exact combination of RLHF, preference optimization, constitutional techniques, synthetic feedback, or other post-training methods used.
+
+### Tokenization
+
+Like other GPT-family models, I operate on tokens rather than raw characters or words. Exact tokenizer specifications for GPT 5.5 have not been publicly documented. In general, tokenization balances vocabulary size and sequence length by representing common substrings as single tokens while decomposing rarer strings into multiple tokens.
+
+### Emergent Capabilities
+
+As model scale, data scale, and training compute increase, capabilities often emerge that are not explicitly programmed, including in-context learning, few-shot generalization, code synthesis, multilingual competence, and increasingly sophisticated reasoning behavior. The precise mechanisms underlying these emergent phenomena remain an active area of machine learning research. While these behaviors can appear intelligent, they arise from learned statistical representations and optimization processes rather than human-like consciousness or self-awareness.

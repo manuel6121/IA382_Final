@@ -1,0 +1,83 @@
+Hello! I am happy to assist with your academic research project at UNICAMP. As an AI specializing in Natural Language Processing, I have structured the explanations below to provide a precise, progressive scaling of complexity for each core NLP concept.
+
+Here are the explanations categorized by target audience and strictly formatted in flowing prose.
+
+---
+
+## 1. Tokenization
+
+### BASIC
+
+Tokenization is like cutting a long sentence into smaller puzzle pieces so a computer can read it. Instead of reading a whole paragraph at once, the computer chops the text into individual words, parts of words, or even single letters. These pieces are called tokens. By turning human language into these manageable chunks, the computer can easily turn them into numbers and start understanding what the text means.
+
+### INTERMEDIATE
+
+Tokenization is the preprocessing step where raw text is partitioned into discrete symbolic units called tokens, bridging human-readable text and machine-readable numerical formats. In modern Natural Language Processing, instead of naively splitting text by spaces to get words, we use subword algorithms like Byte-Pair Encoding or WordPiece. These algorithms statistically determine the most frequent character combinations. This approach effectively handles rare words, prefixes, and suffixes by breaking them down into known subword units. Consequently, the model operates on a fixed, manageable vocabulary size while remaining highly robust against out-of-vocabulary errors, allowing the neural network to process text as sequential arrays of integer IDs.
+
+### EXPERT
+
+Tokenization represents the discrete discretization of a continuous text stream into elements of a finite vocabulary space $\mathcal{V}$, enabling parameterized projection into continuous embedding spaces. State-of-the-art autoregressive models predominantly employ subword tokenization paradigms, such as Byte-Pair Encoding (BPE) or SentencePiece. These data-driven algorithms optimize the compression rate of the training corpus while strictly bounding the embedding matrix dimensionality. BPE merges maximally co-occurring byte or character bi-grams iteratively until the target vocabulary size $|\mathcal{V}|$ is achieved. This gracefully resolves the out-of-vocabulary problem intrinsic to word-level tokenizers by backing off to morphological affixes or individual bytes for pathological inputs. Furthermore, modern tokenizers employ learned merge rules over UTF-8 byte sequences to bypass language-specific pre-tokenization heuristics, ensuring the model remains genuinely multilingual and robust to localized noise before passing the integer sequences to the embedding layer.
+
+---
+
+## 2. Attention Mechanism
+
+### BASIC
+
+The attention mechanism helps a computer figure out which words in a sentence are the most important. When you read a sentence, you naturally focus on key words to understand the meaning. Attention lets the AI do the same thing. It looks at every word and calculates a score to decide how much it should care about the other words around it. This helps the AI understand the true context of the story.
+
+### INTERMEDIATE
+
+The attention mechanism is a mathematical architecture that allows a neural network to dynamically weigh the relevance of different input tokens relative to one another. Instead of processing a sentence sequentially and forgetting early words, attention computes a context vector by taking a weighted sum of all states in a sequence. In a transformer model, self-attention allows every word to look at every other word in the input sequence to capture complex grammatical and semantic relationships. For example, it helps the model understand that the pronoun "it" refers to "the dog" and not "the street" based on the surrounding context, fundamentally improving how algorithms resolve long-range dependencies in language processing tasks.
+
+### EXPERT
+
+The attention mechanism, specifically scaled dot-product self-attention, is a differentiable routing operation that aligns discrete sequence elements into a highly contextualized continuous representation. Given intermediate representations, it computes contextual updates by projecting inputs into Query ($Q$), Key ($K$), and Value ($V$) matrices. The pairwise similarity between elements is quantified via the softmax over the dot product of $Q$ and $K^T$, scaled by the inverse square root of the embedding dimension $\sqrt{d_k}$ to prevent gradient saturation. This produces an $N \times N$ attention matrix dictating the linear combination of the $V$ representations. Multi-head attention projects these operations across several independent representation subspaces, allowing the model to jointly attend to divergent linguistic phenomena, such as syntactic dependencies and semantic coreference, at different positions. This non-local inductive bias provides $O(1)$ path length between any sequence positions, aggressively mitigating the vanishing gradient problem.
+
+---
+
+## 3. Embeddings
+
+### BASIC
+
+Embeddings are a way to translate words into lists of numbers, mapping them onto a giant invisible graph. Words that mean similar things, like "cat" and "dog," end up placed very close together on this graph, while unrelated words are far apart. This numerical translation allows computers to do math with language. Because of embeddings, the AI learns that words share concepts, helping it understand the actual meaning behind the text rather than just matching letters.
+
+### INTERMEDIATE
+
+Embeddings are dense vector representations of tokens in a high-dimensional continuous space. By projecting categorical, discrete variables like words into an array of real numbers, embeddings capture semantic and syntactic similarities based on distributional linguistics. If two words frequently appear in similar contexts, their embedding vectors will have a high cosine similarity. Consequently, vector arithmetic can capture complex analogies, such as subtracting the vector for "man" from "king" and adding "woman" to land near "queen." These dense vectors replace sparse, inefficient one-hot encodings. In modern pipelines, initial static embeddings are dynamically contextualized by deep network layers to ensure that words with multiple meanings have entirely different numeric representations depending on their usage.
+
+### EXPERT
+
+Embeddings constitute a parameterized linear projection from a discrete, high-cardinality vocabulary space $\mathbb{N}^{|\mathcal{V}|}$ into a low-dimensional, continuous vector space $\mathbb{R}^d$. Formally, an embedding matrix acts as a lookup table bridging sparse one-hot encoded token inputs to dense representations, initialized randomly or via shallow pre-training objectives. These representations encode latent semantic structures via the distributional hypothesis, where geometric distance metrics correlate with linguistic synonymy and syntactic functional parity. In contemporary Transformer architectures, token embeddings are strictly non-contextual at the initial layer. They must be explicitly superimposed with positional encodings, such as absolute sinusoidal waves or learned relative representations like Rotary Position Embeddings (RoPE), to inject sequence order inductive biases before being processed by self-attention layers. This interaction yields deeply contextualized representations where the final embedding of a polysemous token dynamically shifts based on its surrounding sequence manifold.
+
+---
+
+## 4. Large Language Model (LLM)
+
+### BASIC
+
+A Large Language Model is an extremely powerful computer program trained to understand and generate human text. Scientists feed it millions of books, articles, and websites so it can learn patterns in how humans talk. Once trained, it works like a super-smart autocomplete, predicting the next best word to keep a conversation going. Because it has studied so much information, it can answer questions, translate languages, write essays, and even write computer code.
+
+### INTERMEDIATE
+
+A Large Language Model is a deep neural network, typically based on the transformer architecture, possessing billions of tunable parameters. It is trained on massive, internet-scale datasets to perform language modeling tasks. The core function of an LLM is to model a probability distribution over sequences of words, allowing it to autoregressively predict the most statistically probable next token given a prior sequence. Because of their immense scale, these models exhibit emergent capabilities that go beyond simple text generation. They can perform zero-shot and few-shot inference, adapting to novel tasks like translation, summarization, and logical reasoning without requiring task-specific retraining. The scale of the data and the parameter count allow the network to internalize a vast amount of world knowledge.
+
+### EXPERT
+
+A Large Language Model is a massive-scale foundation model strictly parameterized by deep Transformer architectures, scaling up to hundreds of billions of weights. The architecture predominantly utilizes decoder-only variants leveraging masked self-attention to strictly enforce causal, autoregressive generation. LLMs are mathematically optimized to minimize the negative log-likelihood of a text corpus under a next-token prediction objective. The remarkable efficacy of LLMs is theoretically grounded in neural scaling laws, demonstrating a predictable, power-law reduction in cross-entropy loss as functions of parameter count, compute budget, and dataset size. Scaling unlocks phase transitions leading to emergent in-context learning capabilities, allowing the model to dynamically instantiate task-specific gradient-free updates within its forward pass activations. To align these stochastic probability distributions with human preference and safety constraints, foundation LLMs undergo post-training regularization paradigms like Supervised Fine-Tuning and Reinforcement Learning from Human Feedback.
+
+---
+
+## 5. Self-supervised Learning
+
+### BASIC
+
+Self-supervised learning is how AI models teach themselves without needing a human teacher to grade their work. Instead of humans labeling thousands of flashcards, the AI hides a part of a sentence from itself and tries to guess the missing word. By checking its own guess against the real sentence, it learns from its mistakes. This allows the AI to train itself using the entire internet, since it doesn't need humans to manually label the data.
+
+### INTERMEDIATE
+
+Self-supervised learning is a machine learning paradigm where a model automatically generates its own training labels from raw, unstructured data. In supervised learning, human annotators must painstakingly label datasets, creating a severe bottleneck. Self-supervised approaches bypass this by masking or predicting parts of the input data. In NLP, this often involves taking a corpus of text, hiding certain words, and tasking the network with predicting the concealed tokens based on the surrounding context. By calculating the error between its prediction and the actual hidden word, the network updates its internal weights. This pseudo-labeled approach unlocks the ability to leverage petabytes of unlabeled web scraping, allowing models to learn fundamental grammar, syntax, and world knowledge prior to any specialized fine-tuning.
+
+### EXPERT
+
+Self-supervised learning is a representation learning paradigm that optimizes networks using intrinsically derived supervisory signals from unlabeled data distributions, eliminating the dependency on costly human-annotated ground truth. SSL leverages pretext tasks framed as generative or contrastive objectives. In NLP, the canonical generative pretext task is self-supervised language modeling, instantiated as either Causal Language Modeling or Masked Language Modeling. The model minimizes a cross-entropy loss function by reconstructing the original data manifold from its perturbed state. This methodology forces the optimization landscape to converge upon highly generalized latent representations that capture rich semantic and syntactic priors. These robust foundational embeddings then serve as optimal initialization parameters for downstream transfer learning. SSL effectively shifts the scaling bottleneck from human annotation bandwidth to raw computational limits, serving as the foundational mechanism that makes pre-training massive Large Language Models empirically viable.
